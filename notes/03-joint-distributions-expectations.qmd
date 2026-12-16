@@ -6,6 +6,12 @@
 
 Actuarial models rarely involve a single isolated random variable — claim counts interact with claim severities, policy durations interact with mortality, and portfolios sum multiple correlated risks. This chapter masters **joint, marginal, and conditional distributions**, the **Tower Property & Law of Total Variance**, and **Moment / Cumulant Generating Functions (MGF & CGF)** [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — Why the Tower Property & MGFs Are Actuaries' Favourite Shortcuts
+1. **Why use the Law of Total Variance ($\operatorname{Var}(Y) = \mathbb{E}[\operatorname{Var}(Y \mid X)] + \operatorname{Var}(\mathbb{E}[Y \mid X])$)?** Imagine forecasting total annual claims $S = \sum_{i=1}^N X_i$. Finding the marginal PDF of $S$ directly is an ugly infinite mixture! Conditioning on $N$ splits total uncertainty into two intuitive pieces: **(a) average risk *within* a given claim count $N$**, plus **(b) risk from *not knowing $N$* itself**!
+2. **Why use MGFs ($M_X(t)$) and CGFs ($K_X(t) = \ln M_X(t)$)?** Finding the PDF of a sum $X + Y$ requires a painful convolution integral. Taking the MGF turns convolution into **simple multiplication** ($M_{X+Y}(t) = M_X(t)M_Y(t)$), and taking $\ln$ (the CGF) turns multiplication into **simple addition** — whose 1st, 2nd, and 3rd derivatives at $t=0$ immediately give the mean, variance, and third central moment!
+:::
+
 ---
 
 ## 3.1 Joint, Marginal & Conditional Distributions

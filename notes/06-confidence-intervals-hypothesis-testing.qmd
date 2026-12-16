@@ -6,6 +6,14 @@
 
 Confidence intervals quantify estimation uncertainty, while hypothesis tests provide a formal decision framework for comparing actuarial models against observed data. This chapter covers **exact and asymptotic confidence intervals**, **one-sample, two-sample, and paired tests**, **Type I/II errors and Power**, and **Pearson's $\chi^2$ goodness-of-fit and contingency-table independence tests** [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — Think of a Hypothesis Test as a Courtroom Trial
+- **Null Hypothesis $H_0$** = *"Innocent until proven guilty"* (e.g. mortality hasn't changed, or two portfolios have the same mean claim).
+- **Type I Error ($\alpha$)** = convicting an innocent person (false alarm); **Type II Error ($\beta$)** = letting a guilty person walk free (missing a real change); **Power ($1 - \beta$)** = chance of catching a real change when it exists!
+- **Why Paired $t$-Test beats Two-Sample $t$-Test on matched data (CS1A April 2025 Q8!):** When the *same* 10 branches are measured before and after an IT rollout, subtracting $d_i = x_{i,\text{after}} - x_{i,\text{before}}$ **cancels out branch-to-branch size noise**! Using an independent two-sample test throws away that pairing and inflates the standard error!
+- **Why $\chi^2$ df loses $p$ parameters:** Every parameter you estimate from the data uses up 1 independent piece of information, pulling observed counts artificially closer to expected counts — so the null distribution shifts down from $\chi^2_{k-1}$ to $\chi^2_{k-1-p}$!
+:::
+
 ---
 
 ## 6.1 Confidence Intervals (Exact & Large-Sample)

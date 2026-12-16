@@ -6,6 +6,13 @@
 
 Regression theory and Generalised Linear Models together carry **30%** of ASSA Subject A111 — the single largest weighting in the exam. This chapter derives **Ordinary Least Squares (OLS)** from first principles, builds the **ANOVA variance decomposition**, distinguishes **mean-response confidence intervals from individual prediction intervals**, and covers **multiple linear regression, model selection, and residual diagnostics** [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — Why OLS, Adjusted $R^2$, and the Extra "$+1$" in Prediction Intervals Work
+- **Why minimise *squared* errors ($\sum e_i^2$) instead of raw errors ($\sum e_i$)?** Positive and negative errors cancel out in $\sum e_i$, while squaring both penalises big misses heavily AND makes the objective smooth and differentiable — giving exact closed-form normal equations!
+- **Why Adjusted $R^2$ beats raw $R^2$ in Multiple Regression:** Adding *any* random junk variable (even shoe size!) can NEVER decrease raw $R^2$. Adjusted $R^2$ divides by residual degrees of freedom $(n - p - 1)$ so it **penalises useless predictors** and only rises when a new variable genuinely earns its keep!
+- **Why an Individual Prediction Interval is ALWAYS wider than a Mean-Response CI (guaranteed exam question!):** Predicting the **average** claim of all 40-year-old drivers only faces uncertainty in the estimated line ($\hat{\alpha} + \hat{\beta}x_0$, shrinking to $0$ as $n \to \infty$). Predicting **one specific** 40-year-old's claim faces that line uncertainty **PLUS** irreducible individual random noise $\varepsilon_0 \sim N(0, \sigma^2)$ — that is literally where the extra **`+ 1`** inside $\sqrt{\mathbf{1} + \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}}$ comes from!
+:::
+
 ---
 
 ## 7.1 Simple Linear Regression & OLS Derivation

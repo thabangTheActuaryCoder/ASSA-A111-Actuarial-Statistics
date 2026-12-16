@@ -6,6 +6,15 @@
 
 Fluent command of univariate discrete and continuous probability families — their parameterisations in the **ASSA / IFoA Formulae and Tables (Orange Book)**, exact R function syntax (`d/p/q/r`), Poisson process duality, and **inverse-transform simulation** — underpins every calculation from Chapter 3 through Bayesian Credibility and GLMs [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — How to Pick the Right Distribution Without Guessing
+Think of probability distributions as **stories about how real-world claims happen**:
+- **Binomial$(n, p)$:** Fixed $n$ policies, each either claims or doesn't (yes/no).
+- **Poisson$(\lambda)$:** Counting random events arriving over time with no upper cap (motor accidents per month).
+- **Exponential$(\lambda)$ & Gamma$(\alpha, \lambda)$:** The flip side of Poisson! If claims arrive at rate $\lambda$, the **waiting time** until the 1st claim is $\text{Exp}(\lambda)$, and until the $\alpha$-th claim is $\text{Gamma}(\alpha, \lambda)$.
+- **Why Inverse-Transform Simulation ($X = F^{-1}(U)$) works:** A uniform random number $U \sim U(0,1)$ is a random percentile (e.g. $U = 0.73$ means "pick the 73rd percentile"). Plugging $U$ into the inverse CDF $F^{-1}(U)$ literally hands back the exact 73rd percentile of your target distribution — so the simulated values MUST follow $F$!
+:::
+
 ---
 
 ## 2.1 Essential Discrete Distributions (Orange Book & R Syntax)

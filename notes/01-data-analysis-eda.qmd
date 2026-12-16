@@ -6,6 +6,14 @@
 
 Every actuarial modelling exercise begins with understanding the data before fitting a single distribution or regression. In **ASSA Subject A111**, Data Analysis carries **10%** of the syllabus and appears routinely in both **Paper A (CS1A)** — testing summary statistics, correlation measures, data types, and PCA concepts — and **Paper B (CS1B)**, where candidates explore datasets, produce publication-ready R plots, and verify reproducibility [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — Why We Never Skip Data Exploration (and Why Each Metric Exists)
+Before fitting a complex claim model, ask three simple human questions: *"Where is the middle? How spread out are the claims? Are there crazy outliers?"*
+- **Why Median & IQR beat Mean & SD on insurance claims:** One R5 million catastrophic fire claim drags the sample mean and SD wildly upward, while the median and IQR barely flinch!
+- **Why Spearman's $\rho$ / Kendall's $\tau$ exist alongside Pearson's $r$:** Pearson's $r$ ONLY detects **straight-line** relationships and is easily fooled by one outlier; Spearman and Kendall use **ranks**, so they catch any curved monotonic trend (like $y = x^3$) cleanly!
+- **Why Fisher's $z$-transform ($\frac{1}{2}\ln\frac{1+r}{1-r}$) is used for CI on $\rho$:** The sampling distribution of $r$ is bounded in $[-1, 1]$ and badly skewed whenever $\rho \ne 0$. Applying $\operatorname{artanh}(r)$ stretches $(-1, 1)$ onto $(-\infty, +\infty)$ and makes it nearly Normal with clean variance $\frac{1}{n-3}$!
+:::
+
 ---
 
 ## 1.1 Purpose, Stages, Data Sources & Reproducible Research

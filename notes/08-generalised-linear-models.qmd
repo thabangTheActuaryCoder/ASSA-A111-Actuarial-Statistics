@@ -6,6 +6,16 @@
 
 Actuarial claim counts (Poisson) and positive right-skewed claim severities (Gamma / Exponential) violate the Normal homoscedasticity assumptions of OLS. **Generalised Linear Models (GLMs)** are the workhorse of modern general-insurance pricing — unifying Normal, Poisson, Binomial, Exponential, and Gamma regressions under the **exponential dispersion family**, a **linear predictor $\eta$**, and a **link function $g(\mu) = \eta$** [@assa2027a111; @acted2019cs1; @dobson2018glm].
 
+::: {.callout-tip}
+## The Big Picture — Why Every Part of a GLM Exists (Zero Black Boxes!)
+Suppose you are pricing motor claim frequency with Ordinary Least Squares ($\hat{\mu} = \alpha + \beta x$). Two disasters happen immediately: (1) the straight line can predict **negative** claim counts! (2) Poisson variance grows with the mean ($\operatorname{Var} = \mu$), violating constant variance!
+A **GLM** solves BOTH in three clean building blocks:
+1. **Exponential Family ($b(\theta)$):** Lets you swap Normal for Poisson, Gamma, or Binomial — AND gives a magic differentiation shortcut: **$b'(\theta) = \mathbb{E}[Y]$** and **$a(\phi)b''(\theta) = \operatorname{Var}(Y)$** (so you NEVER have to integrate to find mean or variance!).
+2. **Link Function ($g(\mu) = \eta$):** For Poisson, $\ln(\mu) = \eta \iff \mu = e^{\eta} > 0$ — guarantees strictly positive claim rates AND makes rating factors **multiplicative** ($e^{\beta_1 + \beta_2} = e^{\beta_1} \cdot e^{\beta_2}$, just like real insurance tariffs!).
+3. **Offset ($\ln E_i$):** Policies exposed for 2 years should naturally expect $2\times$ the claims of a 1-year policy — fixing the coefficient of $\ln E_i$ to **exact $1$** models claim *rate* $\mu_i / E_i$ cleanly!
+4. **Scaled Deviance Drop ($\Delta D / \phi \sim \chi^2_{\Delta p}$ — CS1A Sep 2025 Q9!):** The GLM equivalent of an $F$-test — measures whether adding a rating factor improves log-likelihood enough to beat random noise!
+:::
+
 ---
 
 ## 8.1 The Exponential Family of Distributions (Syllabus 4.2.1–4.2.3)

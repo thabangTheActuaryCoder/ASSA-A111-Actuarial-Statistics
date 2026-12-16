@@ -6,6 +6,15 @@
 
 Statistical inference connects an observed sample $X_1, \dots, X_n$ to unknown population parameters through **sampling distributions**. This chapter covers the **Central Limit Theorem (CLT)** (including continuity corrections for discrete sums) and the exact sampling distributions of $\bar{X}$, $S^2$, Student's $t$, and Fisher's $F$ under Normal populations [@assa2027a111; @acted2019cs1].
 
+::: {.callout-tip}
+## The Big Picture — Why Each Sampling Distribution Exists (No More Guessing Tables!)
+Every sampling distribution in the Orange Book answers ONE specific real-world question:
+- **Normal ($Z$) via CLT:** *"I summed $n \ge 30$ independent claims (even skewed ones!). What does the total look like?"* Always bell-shaped! *(Use $\pm 0.5$ **continuity correction** when approximating integer counts like Binomial/Poisson, because a discrete bar at integer $k$ actually spans $[k-0.5, k+0.5]$!)*
+- **Chi-Squared ($\chi^2_{n-1}$):** *"How noisy is my sample variance $S^2$?"* Because $\sum (X_i - \bar{X})^2$ loses **1 degree of freedom** to estimating $\bar{X}$, $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$.
+- **Student's $t_{n-1}$:** *"I don't know true $\sigma$, so I plugged in sample $S$ instead!"* Replacing known $\sigma$ with noisy $S$ adds extra uncertainty $\implies$ **fatter tails** than $N(0,1)$!
+- **Fisher's $F_{n_1-1,\, n_2-1}$:** *"Are two portfolios equally volatile?"* Ratio of two independent $\chi^2/\text{df}$ variance estimates!
+:::
+
 ---
 
 ## 4.1 The Central Limit Theorem (CLT)

@@ -6,6 +6,15 @@
 
 Once a parametric model $f(x; \theta)$ is specified, we estimate the unknown parameter $\theta$ from sample data $x_1, \dots, x_n$. This chapter covers **Method of Moments (MoM)**, **Maximum Likelihood Estimation (MLE)**, estimator quality (**Unbiasedness, Consistency, Mean Square Error, Efficiency & Cramér–Rao Lower Bound**), and **Bootstrap resampling** [@assa2027a111; @acted2019cs1; @casella2002inference].
 
+::: {.callout-tip}
+## The Big Picture — MoM vs. MLE vs. CRLB vs. Bootstrap (Why We Use Each!)
+- **Method of Moments (MoM):** Quick and algebraic — match sample mean $\bar{x}$ to population mean $\mathbb{E}[X]$ and solve. Great for fast starting values, *not* always the sharpest estimator!
+- **Maximum Likelihood (MLE):** Asks *"Which parameter value $\hat{\theta}$ makes the data we actually observed MOST probable?"* Why take **$\ln L(\theta)$** before differentiating? Because $\ln(\cdot)$ is strictly increasing (so the peak is at the exact same $\hat{\theta}$!) AND turns a painful product $\prod f(x_i)$ into a clean sum $\sum \ln f(x_i)$!
+- **Why Boundary MLE beats calculus on Uniform$(0, \theta)$ (CS1A Nov 2023 Q4!):** The support $0 \le x_i \le \theta$ depends on $\theta$, so $\frac{d}{d\theta}\ell(\theta) = -n/\theta$ is NEVER zero — the likelihood simply climbs as $\theta$ gets smaller until it hits the wall $\hat{\theta}_{\text{MLE}} = \max(x_i)$!
+- **Cramér–Rao Lower Bound (CRLB):** The **speed limit of statistics** — no unbiased estimator can beat variance $1/I(\theta)$. If your estimator hits the CRLB, stop looking: it is mathematically optimal!
+- **Bootstrap:** When the formula for $\text{SE}(\hat{\theta})$ is ugly or unknown (like a sample median or complex ratio), resample your own dataset *with replacement* $B = 1\,000$ times to let the computer measure sampling noise directly!
+:::
+
 ---
 
 ## 5.1 Method of Moments (MoM) & Maximum Likelihood Estimation (MLE)

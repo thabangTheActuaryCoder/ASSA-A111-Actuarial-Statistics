@@ -6,6 +6,18 @@
 
 Bayesian statistics treats unknown model parameters $\theta$ as random variables updated systematically as claim data arrive, while **Credibility Theory** translates Bayesian updating into the cornerstone actuarial experience-rating formula: blending a policyholder's own claims history with the wider portfolio mean [@assa2027a111; @acted2019cs1; @buhlmann2005credibility].
 
+::: {.callout-tip}
+## The Big Picture — Why Bayesian Updating, Kernel Matching & Credibility $Z$ Make Complete Sense
+Imagine pricing a fleet of delivery vans. Before seeing any claims, you have an industry-wide **Prior** belief about their risk ($\theta$). After watching $n$ years of their actual claims (**Likelihood**), Bayes' Theorem blends both into an updated **Posterior** belief:
+$$\text{Posterior} \propto \text{Prior} \times \text{Likelihood}.$$
+- **Why the Kernel-Matching Shortcut works (CS1A Nov 2023 Q6!):** Computing the exact denominator $\int f(\mathbf{x} \mid \theta)\pi(\theta)\,d\theta$ is often a horrible integral. Because every valid PDF integrates to $1$, **drop every constant that doesn't contain $\theta$**, stare at the remaining $\theta$-expression (the *kernel*), and match its shape directly to a known Orange Book family (Beta, Gamma, Normal)!
+- **Why Quadratic Loss $\implies$ Posterior Mean, Absolute Loss $\implies$ Median, All-or-Nothing $\implies$ Mode:** Differentiating expected squared error $\mathbb{E}[(\theta - c)^2 \mid \mathbf{x}]$ with respect to $c$ gives $c = \mathbb{E}[\theta \mid \mathbf{x}]$ — which is *why* the posterior mean is the default Bayes estimate!
+- **Why Credibility $Z = \frac{n}{n + k}$ (with $k = \mathbb{E}[s^2(\theta)] / \operatorname{Var}[m(\theta)]$) makes intuitive sense:**
+  - More years of data ($n \uparrow$) $\implies$ trust the policyholder more ($Z \to 1$).
+  - Noisier year-to-year swings within one risk ($\mathbb{E}[s^2(\theta)] \uparrow$) $\implies$ trust their noisy data *less* ($Z \downarrow$).
+  - Huge true differences *between* risks ($\operatorname{Var}[m(\theta)] \uparrow$) $\implies$ the portfolio average is less relevant, so trust the individual risk *more* ($Z \uparrow$)!
+:::
+
 ---
 
 ## 9.1 Bayes' Theorem, Conjugate Priors & Loss Functions (2019 CS1 Ch. 13)
