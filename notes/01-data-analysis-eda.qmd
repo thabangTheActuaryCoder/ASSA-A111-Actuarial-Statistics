@@ -1,0 +1,58 @@
+# Data Analysis & Exploratory Visualisation {#sec-01-data-analysis-eda}
+
+::: {.chapter-meta}
+[ASSA A111 Syllabus 1.1 – 1.2]{.assa-pill}
+[CS1 / CT3]{.assa-pill .assa-pill-slate}
+[[Lecture Slides (PDF)](slides-pdf/L01_Data_Analysis_EDA.pdf)]{.assa-pill .assa-pill-slate}
+:::
+
+::: {.callout-note}
+## Chapter Status: Ready for Content
+This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+:::
+
+## 2027 Syllabus Objectives Checklist
+
+- [ ] **1.1.1 Describe descriptive, inferential, and predictive aims of data analysis.**
+- [ ] **1.1.2 Describe the stages of conducting a data analysis scientifically and suitable tools.**
+- [ ] **1.1.3 Describe data sources and characteristics, including extremely large data sets.**
+- [ ] **1.1.4 Explain reproducible research and the elements required to achieve it.**
+- [ ] **1.2.1 Compute summary statistics and undertake exploratory data visualisations.**
+- [ ] **1.2.2 Define, compute, and interpret Pearson's, Spearman's, and Kendall's correlation.**
+- [ ] **1.2.3 Apply Principal Components Analysis (PCA) for dimensionality reduction.**
+
+## Core Theory, Definitions & Proofs
+
+::: {#thm-01-data-analysis-eda-placeholder}
+## Key Result (To Be Completed)
+Add the foundational theorem or formula for **Data Analysis & Exploratory Visualisation** here.
+:::
+
+::: {.proof}
+Add step-by-step derivation or first-principles proof here.
+:::
+
+## Visual Intuition & Diagrams
+
+*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+
+## Worked Exam-Style Examples
+
+::: {.exam-box}
+**Worked Example 1.1 (Template).**
+Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
+:::
+
+## Recurring Questions, Examiner Traps & MCQ Patterns
+
+::: {.callout-warning}
+## ASSA / IFoA Examiner's Report Notes
+- Record high-frequency exam triggers for **Data Analysis & Exploratory Visualisation** here.
+- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
+:::
+
+## Computational Lab (Python / R)
+
+```python
+# Add reproducible numerical verification or Paper B simulation code here
+```

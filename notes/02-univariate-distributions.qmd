@@ -1,0 +1,56 @@
+# Univariate Distributions & Simulation {#sec-02-univariate-distributions}
+
+::: {.chapter-meta}
+[ASSA A111 Syllabus 2.1]{.assa-pill}
+[CS1 / CT3]{.assa-pill .assa-pill-slate}
+[[Lecture Slides (PDF)](slides-pdf/L02_Univariate_Distributions.pdf)]{.assa-pill .assa-pill-slate}
+:::
+
+::: {.callout-note}
+## Chapter Status: Ready for Content
+This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+:::
+
+## 2027 Syllabus Objectives Checklist
+
+- [ ] **2.1.1 Discrete distributions: geometric, binomial, negative binomial, hypergeometric, Poisson, discrete uniform.**
+- [ ] **2.1.2 Continuous distributions: normal, lognormal, exponential, gamma, chi-square, t, F, beta, uniform.**
+- [ ] **2.1.3 Evaluate probabilities and quantiles analytically and via software.**
+- [ ] **2.1.4 Poisson process characteristics and connection to the Poisson distribution.**
+- [ ] **2.1.5–2.1.6 Inverse transform method and random variate generation in R/Python.**
+
+## Core Theory, Definitions & Proofs
+
+::: {#thm-02-univariate-distributions-placeholder}
+## Key Result (To Be Completed)
+Add the foundational theorem or formula for **Univariate Distributions & Simulation** here.
+:::
+
+::: {.proof}
+Add step-by-step derivation or first-principles proof here.
+:::
+
+## Visual Intuition & Diagrams
+
+*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+
+## Worked Exam-Style Examples
+
+::: {.exam-box}
+**Worked Example 2.1 (Template).**
+Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
+:::
+
+## Recurring Questions, Examiner Traps & MCQ Patterns
+
+::: {.callout-warning}
+## ASSA / IFoA Examiner's Report Notes
+- Record high-frequency exam triggers for **Univariate Distributions & Simulation** here.
+- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
+:::
+
+## Computational Lab (Python / R)
+
+```python
+# Add reproducible numerical verification or Paper B simulation code here
+```

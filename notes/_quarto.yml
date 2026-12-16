@@ -1,0 +1,74 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - "slides-pdf/*.pdf"
+
+book:
+  title: "ASSA Subject A111: Actuarial Statistics"
+  subtitle: "Foundation Technical Study Notes & R/Python Lab · Khalanga Actuarial Series"
+  author: "Thabang Bongani Junior Baloyi"
+  date: "2027"
+  page-navigation: true
+  search: true
+  repo-url: https://github.com/thabangTheActuaryCoder/ASSA-A111-Actuarial-Statistics
+  repo-subdir: "notes"
+  repo-branch: main
+  repo-actions: [edit, source, issue]
+  sidebar:
+    logo: images/khalanga-crest.png
+    style: docked
+    search: true
+    collapse-level: 2
+    border: true
+  page-footer:
+    left: "Khalanga Actuarial Series · ASSA Subject A111 — Actuarial Statistics (2027 Syllabus)"
+    right: "Built with Quarto · 2027"
+  chapters:
+    - index.qmd
+    - part: "Part I: Data Analysis (10%)"
+      chapters:
+        - 01-data-analysis-eda.qmd
+    - part: "Part II: Random Variables & Distributions (20%)"
+      chapters:
+        - 02-univariate-distributions.qmd
+        - 03-joint-distributions-expectations.qmd
+        - 04-clt-sampling-distributions.qmd
+    - part: "Part III: Statistical Inference (25%)"
+      chapters:
+        - 05-estimation-mle-bootstrap.qmd
+        - 06-confidence-intervals-hypothesis-testing.qmd
+    - part: "Part IV: Regression Theory & Applications (30%)"
+      chapters:
+        - 07-linear-regression.qmd
+        - 08-generalised-linear-models.qmd
+    - part: "Part V: Bayesian Statistics & Credibility (15%)"
+      chapters:
+        - 09-bayesian-statistics-credibility.qmd
+    - part: "Part VI: Past-Paper & Exam Mastery"
+      chapters:
+        - 10-past-papers-and-r-paper-b.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/assa-light.scss]
+      dark: [darkly, theme/assa-dark.scss]
+    css: theme/styles.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    html-math-method: mathjax
+    smooth-scroll: true
+    link-external-newwindow: true

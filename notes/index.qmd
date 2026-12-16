@@ -1,0 +1,38 @@
+# Preface {.unnumbered}
+
+::: {.assa-banner}
+::: {.assa-banner-crest}
+![](images/khalanga-crest.png)
+:::
+::: {.assa-banner-text}
+## ASSA Subject A111 — Actuarial Statistics
+
+**Khalanga Actuarial Series** · Foundation Technical Examination (2027 Syllabus) · Actuarial Society of South Africa (ASSA)
+:::
+:::
+
+Welcome to the interactive study notes and computational companion for **Subject A111 — Actuarial Statistics** (CS1 / CT3) of the **Actuarial Society of South Africa (ASSA)**, structured 100% to the **2027 Syllabus** [@assa2027a111].
+
+::: {.callout-note}
+## Assessment Format & Curriculum Links
+- **Examinations:** Paper A (CS1A, 3h 20m online) + Paper B (CS1B, 1h 50m R-based data analysis)
+- **Skill Split:** 20% Knowledge · 65% Application · 15% Higher Order
+- **Curriculum Links:** Foundational subject — directly built upon by **A212** (Risk Modelling & Survival Analysis), **A211** (Financial Mathematics), **A213** (Contingencies), and **A214** (Actuarial Economic Modelling).
+:::
+
+## Syllabus Roadmap & Lecture Slides
+
+| Part | Chapter | 2027 Syllabus | Slides |
+| :--- | :--- | :--- | :---: |
+| **Part I: Data Analysis (10%)** | 1. Data Analysis & Exploratory Visualisation | 1.1 – 1.2 | [PDF](slides-pdf/L01_Data_Analysis_EDA.pdf) |
+| **Part II: Random Variables & Distributions (20%)** | 2. Univariate Distributions & Simulation | 2.1 | [PDF](slides-pdf/L02_Univariate_Distributions.pdf) |
+| **Part II: Random Variables & Distributions (20%)** | 3. Joint Distributions, Conditional Expectations & Generating Functions | 2.2 – 2.4 | [PDF](slides-pdf/L03_Joint_Distributions_Expectations.pdf) |
+| **Part II: Random Variables & Distributions (20%)** | 4. Central Limit Theorem & Sampling Distributions | 2.5 – 2.6 | [PDF](slides-pdf/L04_CLT_Sampling_Distributions.pdf) |
+| **Part III: Statistical Inference (25%)** | 5. Point Estimation, MLE & Bootstrap | 3.1 | [PDF](slides-pdf/L05_Estimation_MLE_Bootstrap.pdf) |
+| **Part III: Statistical Inference (25%)** | 6. Confidence Intervals, Hypothesis Testing & Goodness of Fit | 3.2 – 3.3 | [PDF](slides-pdf/L06_CI_Hypothesis_Testing.pdf) |
+| **Part IV: Regression Theory & Applications (30%)** | 7. Simple & Multiple Linear Regression | 4.1 | [PDF](slides-pdf/L07_Linear_Regression.pdf) |
+| **Part IV: Regression Theory & Applications (30%)** | 8. Generalised Linear Models (GLMs) | 4.2 | [PDF](slides-pdf/L08_Generalised_Linear_Models.pdf) |
+| **Part V: Bayesian Statistics & Credibility (15%)** | 9. Bayesian Inference & Credibility Theory | 5.1 | [PDF](slides-pdf/L09_Bayesian_Credibility.pdf) |
+| **Part VI: Past-Paper & Exam Mastery** | 10. Past-Paper Patterns, MCQ Traps & Paper B (R Lab) | All (CS1A + CS1B) | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
+
+*Prepared under the Khalanga Crest for ASSA Actuarial Candidates.*

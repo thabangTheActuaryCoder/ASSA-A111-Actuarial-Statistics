@@ -1,0 +1,54 @@
+# Generalised Linear Models (GLMs) {#sec-08-generalised-linear-models}
+
+::: {.chapter-meta}
+[ASSA A111 Syllabus 4.2]{.assa-pill}
+[CS1 / CT3]{.assa-pill .assa-pill-slate}
+[[Lecture Slides (PDF)](slides-pdf/L08_Generalised_Linear_Models.pdf)]{.assa-pill .assa-pill-slate}
+:::
+
+::: {.callout-note}
+## Chapter Status: Ready for Content
+This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+:::
+
+## 2027 Syllabus Objectives Checklist
+
+- [ ] **4.2.1–4.2.2 Exponential family form (binomial, Poisson, exponential, gamma, normal), variance function & scale.**
+- [ ] **4.2.3–4.2.5 Link & canonical link functions; factors, interactions, and linear predictors.**
+- [ ] **4.2.6–4.2.10 Deviance, scaled deviance, analysis of deviance, Pearson & deviance residuals, LRT, software interpretation.**
+
+## Core Theory, Definitions & Proofs
+
+::: {#thm-08-generalised-linear-models-placeholder}
+## Key Result (To Be Completed)
+Add the foundational theorem or formula for **Generalised Linear Models (GLMs)** here.
+:::
+
+::: {.proof}
+Add step-by-step derivation or first-principles proof here.
+:::
+
+## Visual Intuition & Diagrams
+
+*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+
+## Worked Exam-Style Examples
+
+::: {.exam-box}
+**Worked Example 8.1 (Template).**
+Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
+:::
+
+## Recurring Questions, Examiner Traps & MCQ Patterns
+
+::: {.callout-warning}
+## ASSA / IFoA Examiner's Report Notes
+- Record high-frequency exam triggers for **Generalised Linear Models (GLMs)** here.
+- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
+:::
+
+## Computational Lab (Python / R)
+
+```python
+# Add reproducible numerical verification or Paper B simulation code here
+```
