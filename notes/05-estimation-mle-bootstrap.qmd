@@ -18,6 +18,11 @@ Given i.i.d. observations $x_1, \dots, x_n$, the **likelihood** and **log-likeli
 $$L(\theta) = \prod_{i=1}^n f(x_i; \theta), \qquad \ell(\theta) = \ln L(\theta) = \sum_{i=1}^n \ln f(x_i; \theta).$$
 The MLE $\hat{\theta}$ maximises $\ell(\theta)$: solve the score equation $\ell'(\hat{\theta}) = 0$ and verify $\ell''(\hat{\theta}) < 0$ (or check boundary endpoints when the support depends on $\theta$, e.g. $\text{Uniform}(0, \theta) \implies \hat{\theta}_{\text{MLE}} = \max(x_1, \dots, x_n)$!).
 
+::: {.callout-warning}
+## Classic Archive Trap — Boundary MLE vs. Method of Moments (CS1A Nov 2023 Q4!)
+For $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Uniform}(0, \theta)$, differentiating $\ell(\theta) = -n\ln\theta$ gives $-n/\theta \neq 0$ (calculus fails because the support $0 < x_i < \theta$ depends on $\theta$!). Instead, $L(\theta) = \theta^{-n}$ for $\theta \ge \max(x_i)$ (and $0$ otherwise) is strictly decreasing, so the exact MLE is the boundary $\hat{\theta}_{\text{MLE}} = x_{(n)} = \max(x_1, \dots, x_n)$, whereas Method of Moments gives $\hat{\theta}_{\text{MoM},1} = 2\bar{x}$ (from mean $\theta/2$) or $\hat{\theta}_{\text{MoM},2} = \sqrt{12}\,s$ (from variance $\theta^2/12$)! Note also that CRLB regularity conditions **fail** for $\text{Uniform}(0, \theta)$.
+:::
+
 - **Invariance Property of MLE:** If $\hat{\theta}$ is the MLE of $\theta$, then for *any* function $g(\theta)$, the MLE of $g(\theta)$ is simply $g(\hat{\theta})$! (e.g. if $\hat{\lambda} = 1/\bar{x}$ for $\text{Exp}(\lambda)$, then the MLE of $P(X > 10) = e^{-10\lambda}$ is $e^{-10/\bar{x}}$!)
 
 ---

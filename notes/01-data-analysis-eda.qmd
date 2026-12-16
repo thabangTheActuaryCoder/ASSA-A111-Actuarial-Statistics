@@ -25,6 +25,7 @@ Every actuarial modelling exercise begins with understanding the data before fit
 - **Cross-sectional data:** Multiple subjects observed at a **single point in time** (or over one single period, e.g. CS1A April 2025 Q9: cyber claims received over the last year grouped by size band).
 - **Time-series data:** A **single entity** tracked sequentially over multiple time periods (e.g. monthly South African CPI inflation).
 - **Longitudinal (Panel) data:** **Multiple subjects** tracked repeatedly over time (combines cross-sectional & time-series).
+- **Censored data (CS1A Nov 2023 Q5 MCQ!):** Observations whose exact value is only partially known beyond a threshold or outside an observation window (e.g. policy claims capped at an upper limit, or share returns unavailable before a mid-year IPO listing).
 - **Reproducible Research (Syllabus 1.1.4):** Another analyst must be able to regenerate the *exact* same numbers, tables, and charts from the raw data. Required elements: (i) raw data preserved unaltered, (ii) scripted code (R/Python, not undocumented point-and-click edits), (iii) fixed random seeds (`set.seed(...)`), (iv) recorded software/package versions, and (v) clear narrative documentation (e.g. R Markdown / Quarto).
 
 ---

@@ -25,7 +25,22 @@ In **ASSA Subject A111**, you sit **Paper A (CS1A, 3h 20m)** and **Paper B (CS1B
 
 ---
 
-## 10.2 Real 2025 CS1A / CS1B (A111) Past-Paper Diagnostics
+## 10.2 Multi-Year Repeated Question Tracker (2019–2025 Open Archives)
+
+Auditing open past papers and Examiners' Reports across **2019–2025** (IFoA Apr & Sep 2019 CS1A/CS1B, IAI Nov 2023 CS1A, and Apr & Sep 2025 CS1A/CS1B — all accessible without IFoA membership via your **ASSA Learning Platform** enrolment key `Papers`, **IFoA VLE guest access**, and the open **IAI archive** at `actuariesindia.org`) reveals **eight concepts that repeat almost every single sitting**:
+
+| Recurring Concept (Every Year!) | Verified Multi-Year Appearances | Signature Exam Trick to Watch | Chapter |
+| :--- | :--- | :--- | :---: |
+| **1. Data Labels & Summary Stats** | `Apr 2019`, `Nov 2023 Q5` (censored/longitudinal MCQ), `Apr 2025 Q1 & Q9` | Know **censored** vs. cross-sectional vs. longitudinal; test median sensitivity to small missing counts | Ch. 1 |
+| **2. MGF / CGF Proofs & Gamma MGF** | `Sep 2019 Q9`, `Nov 2023 Q1` ($C''(0)=\operatorname{Var}$), `Apr 2025 Q4`, `Sep 2025 Q3` | Don't derive a tabulated MGF unless asked; use $C'_X(t) = M'_X/M_X$ quotient rule for $C''_X(0)$ | Ch. 2, 3 |
+| **3. Sum of Exp = Gamma & R Inverse Transform** | `Sep 2019 CS1B Q3`, `Sep 2025 CS1B Q1` | Sum of $n$ i.i.d. $\text{Exp}(\lambda) \sim \text{Gamma}(n,\lambda)$; in `while(ppois(k-1,lam)<u)`, store `k - 1`! | Ch. 2 |
+| **4. MoM vs. Boundary MLE & CRLB** | `Apr 2019 Q2`, `Nov 2023 Q4` ($\text{Unif}(0,\theta)$), `Apr 2025 Q6`, `Sep 2025 Q2 & CS1B Q4` | Calculus fails when support depends on $\theta$ ($\hat{\theta}_{\text{MLE}} = \max X_i$); CRLB uses $-E[\ell''(\theta)]$ | Ch. 5 |
+| **5. Type I/II Errors, Paired $t$ & $\chi^2$ Tests** | `Apr 2019 CS1B Q4` (`var.equal=TRUE`), `Nov 2023 Q2`, `Apr 2025 Q7–Q9`, `Sep 2025 CS1B Q3` | Same subjects before/after $\implies$ **paired $t$** ($df=n-1$); Type I = False Positive | Ch. 6 |
+| **6. OLS Slope CI & Mean CI vs. Pred PI** | `Apr 2019 Q10`, `Sep 2019 CS1B Q4`, `Nov 2023 Q8`, `Sep 2025 CS1B Q2` | Individual PI adds `+ 1` under $\sqrt{\cdot}$; always overlay `abline(mod)` in R! | Ch. 7 |
+| **7. GLM Structure, Factor df & Deviance LRT** | `Apr 2019`, `Sep 2019 CS1B Q5`, `Nov 2023 Q3`, `Sep 2025 Q9` | Use **deviance** (not AIC!) when asked; `L`-level factor $= L-1$ params; Gamma canonical link $= -1/\mu$ | Ch. 8 |
+| **8. Conjugate Posteriors & EBCT Credibility** | `Apr 2019 Q7`, `Sep 2019 Q7`, `Nov 2023 Q6` (Inv-Gamma), `Apr 2025 Q2` (Beta–Geom) | Multiply `Prior × Likelihood` and match the kernel; remember Type 1 Geom exponent is $\sum x_i - n$! | Ch. 9 |
+
+### Detailed 2025 Sitting Breakdown (Paper A & Paper B)
 
 | Sitting | Highlighted Exam Questions & Tested Skills | Mapped Chapter |
 | :--- | :--- | :---: |

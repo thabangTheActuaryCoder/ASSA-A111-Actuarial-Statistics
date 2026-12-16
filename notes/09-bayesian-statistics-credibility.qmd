@@ -34,6 +34,13 @@ Minimising posterior expected loss $\mathbb{E}[L(\hat{\theta}, \theta) \mid \mat
 
 - **Credible Interval (Syllabus 5.1.5):** Unlike a frequentist CI, a $95\%$ Bayesian credible interval $[a, b]$ directly satisfies $P(a \le \theta \le b \mid \mathbf{x}) = 0.95$ (usually equal-tailed: $2.5\%$ and $97.5\%$ posterior quantiles).
 
+::: {.callout-tip}
+## Archive Kernel-Matching Trick — Non-Standard Conjugate Priors (CS1A Nov 2023 Q6!)
+Examiners love giving an unfamiliar conjugate prior (such as an **Inverse-Gamma** prior $f(\mu) \propto \mu^{-(\alpha+1)} e^{-\theta/\mu}$ paired with an Exponential likelihood $L(\mu) = \mu^{-n} e^{-\sum x_i / \mu}$). Never panic — simply multiply `Prior × Likelihood`, ignore normalising constants independent of $\mu$:
+$$f(\mu \mid \mathbf{x}) \propto \mu^{-(\alpha + n + 1)} e^{-(\theta + \sum x_i)/\mu},$$
+and match the exact functional kernel to read off the updated posterior parameters immediately: $\alpha^* = \alpha + n$ and $\theta^* = \theta + \sum x_i$!
+:::
+
 ---
 
 ## 9.2 Bayesian Credibility vs. Empirical Bayes Credibility Theory (EBCT)
