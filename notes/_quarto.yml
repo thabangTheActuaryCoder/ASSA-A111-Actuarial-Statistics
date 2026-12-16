@@ -22,7 +22,7 @@ book:
     collapse-level: 2
     border: true
   page-footer:
-    left: "Khalanga Actuarial Series · ASSA Subject A111 — Actuarial Statistics (2027 Syllabus)"
+    left: "Thabang Bongani Junior Baloyi · baloyibongani1@gmail.com"
     right: "All models are wrong, but some are useful. · MIT License · 2027"
   chapters:
     - index.qmd

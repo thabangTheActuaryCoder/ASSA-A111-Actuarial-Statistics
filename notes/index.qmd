@@ -39,3 +39,5 @@ Welcome to the complete study notes, formal proofs, visual intuition diagrams, R
 > *"All models are wrong, but some are useful."* — George E. P. Box
 
 *Prepared under the Khalanga — The Actuary Coder Crest for ASSA Actuarial Candidates · Released under the [MIT License](https://github.com/thabangTheActuaryCoder/ASSA-A111-Actuarial-Statistics/blob/main/LICENSE).*
+
+*Authored by **Thabang Bongani Junior Baloyi** ([baloyibongani1@gmail.com](mailto:baloyibongani1@gmail.com)).*

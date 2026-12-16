@@ -35,6 +35,23 @@ In **ASSA Subject A111**, you sit **Paper A (CS1A, 3h 20m)** and **Paper B (CS1B
 
 ---
 
+## 10.2b IFoA Chief Examiner Tricks & Marking Requirements (CS1A & CS1B)
+
+Across **IFoA CS1A & CS1B Examiners' Reports (2019–2025)** (which directly mirror ASSA A111 marking standards; accessible without membership via free **IFoA VLE guest access** and the open **IAI Examiners' Report archive**), the Chief Examiner highlights ten recurring marking rules and traps:
+
+1. **Follow-Through Method Marks Require Visible Working:** Combined CS1 pass marks typically sit around **55%–58%** (CS1A 70% + CS1B 30%). Minor rounding differences are not penalised, and full follow-through credit is awarded after an early slip — *only* if every intermediate formula substitution is shown.
+2. **State the Full Independence Definition:** When defining independence of $(X, Y)$, explicitly write **"for all $(x, y)$"** — omitting the domain quantifier routinely loses marks.
+3. **Two-Sided vs. One-Sided Tests on Regression/GLM Coefficients:** Unless a directional hypothesis is stated, test $H_0: \beta_j = 0$ vs. $H_1: \beta_j \neq 0$ (**two-sided**; quick sanity check: $|\hat{\beta}_j| > 2\,\operatorname{SE}(\hat{\beta}_j)$ signals 5% significance).
+4. **Read "Mean Response" vs. "Individual Observation" Carefully:** Examiners repeatedly report candidates computing an individual prediction interval (with `+ 1`) when asked for the **mean** response CI (and vice versa).
+5. **Define Parameters Inside $H_0$ & Contextualise Conclusions:** Never write bare `"Reject H0"` — state what $\mu$ or $\beta$ represents and conclude in the **business context** of the question at the stated significance level.
+6. **In CS1B, Always Paste BOTH R Code AND Output/Plots:** Submitting only answers (or only raw R output without code) forfeits easy marks. When asked to add a fitted line or theoretical PDF, verify `abline(model)` or `curve(..., add = TRUE)` actually appears on the plot!
+7. **Written Commentary Is Where CS1B Marks Are Won:** Examiners explicitly warn that most candidates know R syntax well, yet lose substantial marks because written interpretation of plots, residuals, and CI differences is thin or missing.
+8. **Use the Exact Model-Comparison Metric Requested:** If a question asks to compare nested GLMs using **scaled deviance / LRT**, do **not** substitute **AIC** (and remember: `test = "Chisq"` for Poisson/Binomial; `test = "F"` for Gamma/Normal).
+9. **Separate Parametric vs. Non-Parametric Bootstrap:** Know when resampling from the observed sample (`sample(x, replace = TRUE)`) vs. simulating from a fitted distribution (`rgamma`, `rpois`) is asked, and explain *why* bootstrap and analytical CIs differ.
+10. **Check Distribution Function Names & Parameter Arguments in R:** Never confuse `dpois` (PMF) with `ppois` (CDF), `dnorm(..., sd)` with variance, or R's failure-counting `dgeom`/`dnbinom` with Type 1 trial counts!
+
+---
+
 ## 10.3 Complete ASSA A111 Paper B (CS1B) R Command Reference
 
 Master these exact R commands from the **CS1 R Summary Sheets** — remember to copy BOTH your R code and key R output/charts into your Paper B answer script!

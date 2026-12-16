@@ -33,6 +33,7 @@ A $100(1-\alpha)\%$ confidence interval $[L(X), U(X)]$ satisfies $P\big(L(X) \le
 
 - **$p$-value:** The probability, assuming $H_0$ is true, of obtaining a test statistic at least as extreme as the observed value. Reject $H_0$ at level $\alpha$ if and only if $p\text{-value} < \alpha$.
 - **Trade-off:** For fixed sample size $n$, reducing $\alpha$ increases $\beta$ (reduces power). Increasing $n$ is the only way to reduce *both* $\alpha$ and $\beta$ simultaneously!
+- **Permutation Hypothesis Tests (Non-Parametric — ASSA Syllabus 3.3.3):** To test $H_0$: two groups $A$ ($n_1$) and $B$ ($n_2$) come from the same distribution without assuming Normality, (1) compute the observed test statistic $T_{\text{obs}} = \bar{x}_A - \bar{x}_B$; (2) pool all $n_1 + n_2$ observations and repeatedly shuffle group labels $M$ times (or enumerate all $\binom{n_1+n_2}{n_1}$ splits); (3) compute $T^{(m)}$ for each permutation; (4) the exact/Monte Carlo $p$-value is the proportion of permutations with $|T^{(m)}| \ge |T_{\text{obs}}|$ (two-sided). In R: `replicate(5000, { g <- sample(group); mean(y[g=="A"]) - mean(y[g=="B"]) })`.
 
 ::: {.callout-warning}
 ## Classic Exam Trap — Paired vs. Two-Sample $t$-Test (CS1A April 2025 Q8!)
