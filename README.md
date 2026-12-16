@@ -12,6 +12,11 @@
   <a href="https://thabangtheactuarycoder.github.io/ASSA-A111-Actuarial-Statistics/"><img src="https://img.shields.io/badge/Course%20Notes%20%26%20Slides-Read%20Online-C31330?style=flat-square" alt="Read Online" /></a>
   <img src="https://img.shields.io/badge/ASSA%20Syllabus-2027%20A111%20(CS1%20/%20CT3)-4E5A7A?style=flat-square" alt="ASSA 2027 Syllabus" />
   <img src="https://img.shields.io/badge/Stack-Quarto%20%7C%20LaTeX%20%7C%20Python%20%7C%20R-1B7A78?style=flat-square" alt="Stack" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-C98A2B?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <em>&ldquo;All models are wrong, but some are useful.&rdquo;</em> &mdash; George E. P. Box
 </p>
 
 ---
@@ -47,3 +52,7 @@ make all
 # Render Quarto Book
 cd notes && quarto render
 ```
+
+## License
+
+Released under the [MIT License](./LICENSE) © 2026–2027 Thabang Bongani Junior Baloyi (*Khalanga Actuarial Series*).

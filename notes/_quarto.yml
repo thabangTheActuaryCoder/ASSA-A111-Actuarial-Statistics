@@ -23,7 +23,7 @@ book:
     border: true
   page-footer:
     left: "Khalanga Actuarial Series · ASSA Subject A111 — Actuarial Statistics (2027 Syllabus)"
-    right: "Built with Quarto · 2027"
+    right: "All models are wrong, but some are useful. · MIT License · 2027"
   chapters:
     - index.qmd
     - part: "Part I: Data Analysis (10%)"
