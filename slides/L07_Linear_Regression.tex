@@ -8,25 +8,37 @@
 \assatitleframe
   {PART IV: REGRESSION THEORY \& APPLICATIONS (30\%) \quad|\quad LECTURE 7 OF 10}
   {Simple \& Multiple Linear Regression}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 4.1 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {OLS proof, ANOVA decomposition, Mean CI vs. Individual Prediction Interval, $R^2_{\mathrm{adj}}$ \& diagnostics}
+  {ASSA A111 Syl 4.1 \quad|\quad 2019 CS1 CMP Ch. 11 \& Ch. 11b}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 4.1}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{OLS Estimation, ANOVA \& Mean CI vs. Prediction PI \hfill \sylref{Syl 4.1 · CS1 Ch. 11}}
+  \footnotesize
+  Model: $Y_i = \alpha + \beta x_i + \varepsilon_i$, $\varepsilon_i \stackrel{\text{iid}}{\sim}\mathcal{N}(0,\sigma^2)$:
+  $$\hat{\beta} = \frac{S_{xy}}{S_{xx}}, \qquad \hat{\alpha} = \bar{y} - \hat{\beta}\bar{x}, \qquad s_e^2 = \frac{SS_{\mathrm{Res}}}{n-2}, \qquad T = \frac{\hat{\beta} - \beta_0}{s_e/\sqrt{S_{xx}}} \sim t_{n-2}.$$
+  \begin{alertblock}{Mean Response CI vs. Individual Prediction Interval (Exam Classic!)}
     \begin{itemize}
-        \item 4.1.1–4.1.2 Response/explanatory variables; simple and multiple linear regression models.
-        \item 4.1.3 Derivation of Ordinary Least Squares (OLS) intercept and slope estimators.
-        \item 4.1.4 Inference on slope, R\^{}2/adjusted R\^{}2, mean \& individual prediction intervals, residual diagnostics.
-        \item 4.1.5 Model selection criteria (AIC, BIC, F-tests, stepwise selection).
+      \item \textbf{Mean CI for $\mathbb{E}[Y \mid x_0]$:} $\hat{y}_0 \pm t_{\alpha/2;\,n-2}\,s_e\sqrt{\dfrac{1}{n} + \dfrac{(x_0-\bar{x})^2}{S_{xx}}}$ (\texttt{interval="confidence"}).
+      \item \textbf{Individual PI for $Y_{\mathrm{new}}$:} $\hat{y}_0 \pm t_{\alpha/2;\,n-2}\,s_e\sqrt{\mathbf{1} + \dfrac{1}{n} + \dfrac{(x_0-\bar{x})^2}{S_{xx}}}$ (\texttt{interval="prediction"}).
+    \end{itemize}
+    Both are narrowest at $x_0 = \bar{x}$ and flare outward; the extra \textbf{+1} makes the PI strictly wider!
+  \end{alertblock}
+  \begin{exampleblock}{Worked Example (Driver Age vs. Claim Cost, $n=10$)}
+    $\hat{y} = \mathbf{17.0533} - \mathbf{0.1687}x$ ($R^2 = \mathbf{95.82\%},\; s_e = \mathbf{0.5618},\; t_8 = \mathbf{-13.54}$).\\
+    At $x_0 = 35$ ($\hat{y}_0 = 11.1495$): \textbf{95\% Mean CI} $= \mathbf{(10.6797,\; 11.6192)}$ vs. \textbf{95\% Pred PI} $= \mathbf{(9.7714,\; 12.5275)}$.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Multiple Regression, Model Selection \& Residual Diagnostics \hfill \sylref{CS1 Ch. 11b}}
+  \footnotesize
+  \begin{block}{Model Selection \& Diagnostics}
+    \begin{itemize}
+      \item \textbf{Adjusted $R^2$:} $R_{\mathrm{adj}}^2 = 1 - \dfrac{SS_{\mathrm{Res}}/(n-p-1)}{SS_{\mathrm{Total}}/(n-1)}$ (penalises noise predictors unlike raw $R^2$).
+      \item \textbf{Overall $F$-test:} $F = \dfrac{SS_{\mathrm{Reg}}/p}{SS_{\mathrm{Res}}/(n-p-1)} \sim F_{p,\,n-p-1}$. \textbf{AIC} $= -2\ell + 2k$ (lower is better).
+      \item \textbf{Residuals vs. Fitted:} Curves $\implies$ non-linearity; megaphone $\implies$ heteroscedasticity (try $\ln Y$ or GLM!).
+      \item \textbf{Normal Q-Q plot:} Checks Normality of errors; \textbf{Multicollinearity} inflates $\mathrm{SE}(\hat{\beta}_j)$ even when $F$ is large.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
-  \end{exampleblock}
 \end{frame}
 
 \end{document}

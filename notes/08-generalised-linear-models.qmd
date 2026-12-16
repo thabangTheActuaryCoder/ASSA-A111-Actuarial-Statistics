@@ -1,54 +1,157 @@
-# Generalised Linear Models (GLMs) {#sec-08-generalised-linear-models}
+# Generalised Linear Models (GLMs) {#sec-glm}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus 4.2]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L08_Generalised_Linear_Models.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** 4.2 (Part of Regression Theory, 30%) · **2019 CS1 CMP:** Ch. 12 (Generalised Linear Models) · **Slides:** [L08 PDF](slides-pdf/L08_Generalised_Linear_Models.pdf)
 :::
+
+Actuarial claim counts (Poisson) and positive right-skewed claim severities (Gamma / Exponential) violate the Normal homoscedasticity assumptions of OLS. **Generalised Linear Models (GLMs)** are the workhorse of modern general-insurance pricing — unifying Normal, Poisson, Binomial, Exponential, and Gamma regressions under the **exponential dispersion family**, a **linear predictor $\eta$**, and a **link function $g(\mu) = \eta$** [@assa2027a111; @acted2019cs1; @dobson2018glm].
+
+---
+
+## 8.1 The Exponential Family of Distributions (Syllabus 4.2.1–4.2.3)
 
 ::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+## Theorem 8.1 (Exponential Family Mean, Variance & Scale Parameter)
+A random variable $Y$ belongs to the **exponential family** if its PMF/PDF can be written in canonical form:
+$$f(y; \theta, \phi) = \exp\!\left\{\frac{y\theta - b(\theta)}{a(\phi)} + c(y, \phi)\right\},$$
+where $\theta$ is the **natural (canonical) parameter** and $\phi$ is the **dispersion / scale parameter** (with $a(\phi) = \phi / w$, usually $a(\phi) = \phi$). Differentiating $\int f\,dy = 1$ twice with respect to $\theta$ proves:
+$$\mathbb{E}[Y] = \mu = b'(\theta), \qquad \operatorname{Var}(Y) = a(\phi)\,b''(\theta) = a(\phi)\,V(\mu),$$
+where $V(\mu) = b''(\theta)$ expressed as a function of $\mu$ is the **variance function**!
 :::
 
-## 2027 Syllabus Objectives Checklist
+### The Five Syllabus Exponential Family Distributions (MEMORISE THIS TABLE!)
 
-- [ ] **4.2.1–4.2.2 Exponential family form (binomial, Poisson, exponential, gamma, normal), variance function & scale.**
-- [ ] **4.2.3–4.2.5 Link & canonical link functions; factors, interactions, and linear predictors.**
-- [ ] **4.2.6–4.2.10 Deviance, scaled deviance, analysis of deviance, Pearson & deviance residuals, LRT, software interpretation.**
+| Distribution | Natural Param $\theta$ | $b(\theta)$ | $a(\phi)$ | Mean $\mu = b'(\theta)$ | Variance Function $V(\mu)$ | **Canonical Link** $g(\mu) = \theta$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Normal$(\mu, \sigma^2)$** | $\mu$ | $\dfrac{\theta^2}{2}$ | $\sigma^2$ | $\theta$ | $1$ | **Identity:** $\eta = \mu$ |
+| **Poisson$(\mu)$** | $\ln\mu$ | $e^\theta$ | $1$ *(known!)* | $e^\theta$ | $\mu$ | **Log:** $\eta = \ln\mu$ |
+| **Binomial$(n, p)$** *(count $Y$)* | $\ln\!\left(\dfrac{p}{1-p}\right)$ | $n\ln(1+e^\theta)$ | $1$ *(known!)* | $np$ | $\mu\!\left(1-\dfrac{\mu}{n}\right)$ | **Logit:** $\eta = \ln\!\left(\dfrac{\mu}{n-\mu}\right)$ |
+| **Exponential$(\lambda)$** | $-\lambda$ | $-\ln(-\theta)$ | $1$ *(known!)* | $-\dfrac{1}{\theta}$ | $\mu^2$ | **Reciprocal (negative):** $\eta = -1/\mu$ *(or $1/\mu$)* |
+| **Gamma$(\alpha, \lambda)$** *(mean $\mu=\alpha/\lambda$)* | $-\dfrac{1}{\mu}$ | $-\ln(-\theta)$ | $\dfrac{1}{\alpha}$ | $-\dfrac{1}{\theta}$ | $\mu^2$ | **Reciprocal:** $\eta = -1/\mu$ *(in practice log link is popular!)* |
 
-## Core Theory, Definitions & Proofs
+*(Note on Binomial proportion $Y/n$: $a(\phi) = 1/n$, $b(\theta) = \ln(1+e^\theta)$, $V(\mu) = \mu(1-\mu)$, canonical link $\ln(\mu/(1-\mu))$.)*
 
-::: {#thm-08-generalised-linear-models-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Generalised Linear Models (GLMs)** here.
-:::
+---
 
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
-:::
+## 8.2 Linear Predictor, Factors, Interactions & Offset Terms
 
-## Visual Intuition & Diagrams
+A GLM has three components: (1) **Random component** ($Y_i$ from exponential family); (2) **Systematic component (linear predictor)** $\eta_i = \mathbf{x}_i^\top \boldsymbol{\beta}$; (3) **Monotonic differentiable link function** $g(\mu_i) = \eta_i$.
 
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+- **Continuous variate $x$** uses **1 parameter** (slope $\beta_1$).
+- **Categorical factor $A$ with $L$ levels** uses **$L - 1$ parameters** (in addition to the intercept, using corner-point constraint $\alpha_1 = 0$!).
+- **Interaction term $A : B$** (where $A$ has $L_A$ levels and $B$ has $L_B$ levels) adds **$(L_A - 1)(L_B - 1)$ parameters**; writing `A * B` in R expands to `A + B + A:B`!
+- **Exposure Offset (Poisson Claim Counts):** If policy $i$ has exposure $E_i$ and claim rate $\lambda_i$, then $\mu_i = E_i \lambda_i \implies \ln\mu_i = \underbrace{\ln E_i}_{\text{offset (coeff = 1)}} + \mathbf{x}_i^\top \boldsymbol{\beta}$ (`offset(log(E))` in R!).
 
-## Worked Exam-Style Examples
+---
 
-::: {.exam-box}
-**Worked Example 8.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
-:::
+## 8.3 Deviance, Analysis of Deviance & Residuals (Syllabus 4.2.6–4.2.9)
 
-## Recurring Questions, Examiner Traps & MCQ Patterns
+GLM parameters $\hat{\boldsymbol{\beta}}$ are estimated by **Maximum Likelihood** (iteratively reweighted least squares / Newton–Raphson). To compare a fitted model ($p$ parameters, log-likelihood $\ell_M$) against the **saturated model** ($n$ parameters, log-likelihood $\ell_S$):
 
-::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Generalised Linear Models (GLMs)** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
-:::
+$$\text{Scaled Deviance } D^* = 2(\ell_S - \ell_M) = \frac{D}{\phi}, \qquad \text{Residual df} = n - p.$$
 
-## Computational Lab (Python / R)
+### Comparing Nested Models (Likelihood Ratio / Analysis of Deviance Test)
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+For nested Model $A$ ($p_A$ params) inside richer Model $B$ ($p_B > p_A$ params):
+- **Known scale parameter $\phi$ (Poisson & Binomial, $\phi = 1$):**
+  $$\Delta D^* = D^*_A - D^*_B = 2(\ell_B - \ell_A) \;\approx\; \chi^2_{\,p_B - p_A}.$$
+- **Unknown scale parameter $\phi$ (Normal & Gamma):** Estimate $\hat{\phi} = D_B / (n - p_B)$ and use the **$F$-test**:
+  $$F = \frac{(D_A - D_B)/(p_B - p_A)}{D_B / (n - p_B)} \;\approx\; F_{\,p_B - p_A,\; n - p_B}.$$
+- **AIC for Non-Nested Models:** $\text{AIC} = -2\ell_M + 2p = D^* + 2p + \text{const}$ (smaller AIC preferred).
+
+### Pearson & Deviance Residuals (Syllabus 4.2.8)
+- **Pearson Residual:** $r_i^P = \dfrac{y_i - \hat{\mu}_i}{\sqrt{V(\hat{\mu}_i)}}$ (sum of squares gives Pearson's $\chi^2 = \sum (r_i^P)^2$).
+- **Deviance Residual:** $r_i^D = \operatorname{sign}(y_i - \hat{\mu}_i)\sqrt{d_i}$, where $D = \sum d_i$ (so $\sum (r_i^D)^2 = D$ exactly — preferred for Q-Q and residual-vs-fitted plots!).
+
+---
+
+## 8.4 Real Past Paper Walkthrough — CS1A September 2025 Q9 (Analysis of Deviance!)
+
+A critical-illness GLM models $20$ risk cells defined by three factors: **NWL** ($5$ levels $\to 4$ main-effect params), **SMK** ($2$ levels $\to 1$ param), and **CRR** ($2$ levels $\to 1$ param).
+
+| Model | Formula | Params ($p$) | Residual df ($20 - p$) | Scaled Deviance $D^*$ | $\Delta D^*$ vs. Prev | $\Delta\text{df}$ | $\chi^2_{0.95;\,\Delta\text{df}}$ | Decision (5%) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **0** | `1` (Constant) | $1$ | **19** | $86.5$ | — | — | — | Baseline |
+| **1** | `NWL + SMK` | $1+4+1 = 6$ | **14** | $68.6$ | $17.9$ | $5$ | $11.070$ | **Significant** ($p=0.0031$) |
+| **2** | `NWL + SMK + CRR` | $7$ | **13** | $45.7$ | $22.9$ | $1$ | $3.841$ | **Significant** ($p<0.0001$) |
+| **3** | `NWL + SMK + NWL:SMK + CRR` | $7 + (4\times 1) = 11$ | **9** | $11.3$ | $34.4$ | $4$ | $9.488$ | **Significant** ($p<0.0001$) |
+| **4** | `NWL * SMK * CRR` (Saturated) | $20$ | **0** | $0.0$ | $11.3$ | $9$ | $16.919$ | **Not sig.** ($p=0.2557$) |
+
+**Conclusion:** Select **Model 3 (`NWL + SMK + NWL:SMK + CRR`)** — every step up to Model 3 reduces scaled deviance significantly, while moving to the saturated Model 4 adds 9 parameters for a non-significant drop of $11.3$ ($p = 0.256$). Furthermore, Model 3's residual deviance $11.3$ on $9$ df ($p = 0.256$) confirms an **adequate overall goodness-of-fit**!
+
+```{python}
+#| label: fig-glm-deviance
+#| fig-cap: "Left: Sequential Analysis of Deviance from CS1A September 2025 Q9 comparing observed deviance drops $\\Delta D^*$ against 5% $\\chi^2$ critical thresholds, identifying Model 3 as optimal. Right: Poisson log-link GLM fitted curve vs. naive linear OLS (illustrating how OLS can predict impossible negative counts!)."
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import chi2
+
+CRIMSON = "#C31330"
+NAVY    = "#2B3448"
+SLATE   = "#4E5A7A"
+TEAL    = "#1B7A78"
+GOLD    = "#C98A2B"
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3))
+
+# --- Panel 1: CS1A Sep 2025 Q9 Analysis of Deviance ---
+steps = ["M0->M1\n(+NWL+SMK, 5df)", "M1->M2\n(+CRR, 1df)", "M2->M3\n(+NWL:SMK, 4df)", "M3->M4\n(Saturated, 9df)"]
+d_obs  = [17.9, 22.9, 34.4, 11.3]
+d_crit = [chi2.ppf(0.95, 5), chi2.ppf(0.95, 1), chi2.ppf(0.95, 4), chi2.ppf(0.95, 9)]
+xp = np.arange(len(steps))
+w = 0.36
+cols = [TEAL, TEAL, TEAL, CRIMSON]
+ax1.bar(xp - w/2, d_obs, w, color=cols, alpha=0.85, label=r"Observed $\Delta D^*$")
+ax1.bar(xp + w/2, d_crit, w, color=SLATE, alpha=0.55, label=r"5% $\chi^2_{\Delta\mathrm{df}}$ Critical Value")
+for i in range(4):
+    ax1.text(xp[i] - w/2, d_obs[i] + 0.8, f"{d_obs[i]:.1f}", ha="center", fontsize=8.0, fontweight="bold", color=cols[i])
+ax1.set_title("CS1A Sep 2025 Q9: Sequential GLM Deviance Tests", fontsize=10.2, fontweight="bold", color=NAVY)
+ax1.set_xticks(xp)
+ax1.set_xticklabels(steps, fontsize=7.6)
+ax1.set_ylabel(r"Scaled Deviance Drop $\Delta D^*$")
+ax1.set_ylim(0, 41)
+ax1.grid(axis="y", alpha=0.25)
+ax1.legend(loc="upper right", fontsize=8.0, frameon=True)
+
+# --- Panel 2: Poisson Log-Link vs OLS ---
+rng = np.random.default_rng(111)
+age = np.linspace(18, 70, 35)
+true_mu = np.exp(2.2 - 0.045 * age)
+counts = rng.poisson(true_mu)
+b_ols, a_ols = np.polyfit(age, counts, 1)
+
+ax2.scatter(age, counts, color=NAVY, alpha=0.7, s=40, label="Observed claim counts")
+ax2.plot(age, true_mu, color=TEAL, lw=2.5, label=r"Poisson Log-Link $\hat{\mu} = e^{\beta_0 + \beta_1 x} > 0$")
+ax2.plot(age, a_ols + b_ols * age, color=CRIMSON, ls="--", lw=2.0, label="Naive OLS (predicts negative counts!)")
+ax2.axhline(0, color=SLATE, lw=1.0)
+ax2.set_title("Why Claim Counts Require a Log-Link Poisson GLM", fontsize=10.2, fontweight="bold", color=NAVY)
+ax2.set_xlabel("Policyholder Age $x$")
+ax2.set_ylabel("Expected Claim Count")
+ax2.grid(alpha=0.25)
+ax2.legend(loc="upper right", fontsize=7.8, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Python Verification Lab & R Paper B Equivalents
+
+```r
+# R Paper B (CS1B) Equivalent Commands — Fitting & Comparing GLMs
+m1 <- glm(claims ~ NWL + SMK, family = poisson(link = "log"), offset = log(exposure), data = df)
+m2 <- glm(claims ~ NWL * SMK + CRR, family = poisson(link = "log"), offset = log(exposure), data = df)
+summary(m2); anova(m1, m2, test = "Chisq")     # For Poisson/Binomial (phi = 1)
+# For Gamma/Normal (unknown phi): anova(m1, m2, test = "F")
+residuals(m2, type = "deviance"); residuals(m2, type = "pearson")
+```
+
+```{python}
+from scipy.stats import chi2
+
+# Verify CS1A Sept 2025 Q9 exact deviance table
+transitions = [("M0->M1", 17.9, 5), ("M1->M2", 22.9, 1), ("M2->M3", 34.4, 4), ("M3->M4", 11.3, 9)]
+for name, dD, ddf in transitions:
+    crit = chi2.ppf(0.95, ddf)
+    pval = 1 - chi2.cdf(dD, ddf)
+    print(f"{name}: dD = {dD:4.1f} (df={ddf}) | chi2_0.95 = {crit:6.3f} | p = {pval:.5f} -> {'KEEP' if dD > crit else 'REJECT (Stop at M3!)'}")
 ```

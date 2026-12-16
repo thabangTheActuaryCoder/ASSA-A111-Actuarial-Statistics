@@ -1,56 +1,161 @@
-# Univariate Distributions & Simulation {#sec-02-univariate-distributions}
+# Univariate Distributions & Simulation {#sec-univariate-distributions}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus 2.1]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L02_Univariate_Distributions.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** 2.1 (Part of Random Variables & Distributions, 20%) · **2019 CS1 CMP:** Ch. 1 (Probability Distributions) · **Slides:** [L02 PDF](slides-pdf/L02_Univariate_Distributions.pdf)
 :::
 
-::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
-:::
+Fluent command of univariate discrete and continuous probability families — their parameterisations in the **ASSA / IFoA Formulae and Tables (Orange Book)**, exact R function syntax (`d/p/q/r`), Poisson process duality, and **inverse-transform simulation** — underpins every calculation from Chapter 3 through Bayesian Credibility and GLMs [@assa2027a111; @acted2019cs1].
 
-## 2027 Syllabus Objectives Checklist
+---
 
-- [ ] **2.1.1 Discrete distributions: geometric, binomial, negative binomial, hypergeometric, Poisson, discrete uniform.**
-- [ ] **2.1.2 Continuous distributions: normal, lognormal, exponential, gamma, chi-square, t, F, beta, uniform.**
-- [ ] **2.1.3 Evaluate probabilities and quantiles analytically and via software.**
-- [ ] **2.1.4 Poisson process characteristics and connection to the Poisson distribution.**
-- [ ] **2.1.5–2.1.6 Inverse transform method and random variate generation in R/Python.**
+## 2.1 Essential Discrete Distributions (Orange Book & R Syntax)
 
-## Core Theory, Definitions & Proofs
-
-::: {#thm-02-univariate-distributions-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Univariate Distributions & Simulation** here.
-:::
-
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
-:::
-
-## Visual Intuition & Diagrams
-
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
-
-## Worked Exam-Style Examples
-
-::: {.exam-box}
-**Worked Example 2.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
-:::
-
-## Recurring Questions, Examiner Traps & MCQ Patterns
+| Distribution | Support & PMF $P(X = x)$ | Mean $\mathbb{E}[X]$ | Variance $\operatorname{Var}(X)$ | R Prefix & Trap Warning |
+| :--- | :--- | :---: | :---: | :--- |
+| **Binomial$(n, p)$** | $x=0,\dots,n$: $\binom{n}{x}p^x(1-p)^{n-x}$ | $np$ | $np(1-p)$ | `dbinom(x, size, prob)` |
+| **Poisson$(\lambda)$** | $x=0,1,\dots$: $\dfrac{e^{-\lambda}\lambda^x}{x!}$ | $\lambda$ | $\lambda$ | `dpois(x, lambda)` |
+| **Geometric$(p)$ (Type 1: trials)** | $x=1,2,\dots$: $p(1-p)^{x-1}$ | $\dfrac{1}{p}$ | $\dfrac{1-p}{p^2}$ | **TRAP!** R `dgeom(k, p)` uses **Type 2 (failures $k = x-1 \in \{0,1,\dots\}$)**! |
+| **Neg. Binomial$(k, p)$ (Type 1)** | $x=k,k+1,\dots$: $\binom{x-1}{k-1}p^k(1-p)^{x-k}$ | $\dfrac{k}{p}$ | $\dfrac{k(1-p)}{p^2}$ | **TRAP!** R `dnbinom(y, size=k, prob=p)` counts **failures** $y = x - k$! |
+| **Hypergeometric$(N, k, n)$** | $\dfrac{\binom{k}{x}\binom{N-k}{n-x}}{\binom{N}{n}}$ (sampling *without* replacement) | $n\dfrac{k}{N}$ | $n\dfrac{k}{N}\left(1-\dfrac{k}{N}\right)\dfrac{N-n}{N-1}$ | `dhyper(x, m=k, n=N-k, k=n)` |
 
 ::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Univariate Distributions & Simulation** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
+## Classic A111 / CS1A & CS1B Trap — Geometric & Negative Binomial Parameterisation!
+The **Orange Book** defines BOTH Type 1 (total trials until $k$-th success, support $\{k, k+1, \dots\}$) and Type 2 (failures before $k$-th success, support $\{0, 1, \dots\}$). **Always check the support stated in the exam question** (e.g. **CS1A April 2025 Q2** & **CS1A Sept 2025 Q8** both explicitly use Type 1: $x = 1, 2, \dots$), and remember that **R's `dgeom`/`dnbinom` ALWAYS use Type 2** (shift by $-1$ or $-k$)!
 :::
 
-## Computational Lab (Python / R)
+---
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+## 2.2 Essential Continuous Distributions & The Poisson Process
+
+| Distribution | PDF $f(x)$ | Mean $\mathbb{E}[X]$ | Variance $\operatorname{Var}(X)$ | R Function & Parameter Trap |
+| :--- | :--- | :---: | :---: | :--- |
+| **Uniform$(a, b)$** | $\dfrac{1}{b-a}$ on $[a,b]$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ | `dunif(x, min, max)` |
+| **Exponential$(\lambda)$** | $\lambda e^{-\lambda x}$ ($x > 0$) | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ | `dexp(x, rate = lam)` (**rate**, not mean!) |
+| **Gamma$(\alpha, \lambda)$** | $\dfrac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}$ ($x > 0$) | $\dfrac{\alpha}{\lambda}$ | $\dfrac{\alpha}{\lambda^2}$ | `dgamma(x, shape=a, rate=lam)` (**specify `rate=`!**) |
+| **Normal$(\mu, \sigma^2)$** | $\dfrac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$ | $\mu$ | $\sigma^2$ | `dnorm(x, mean, sd)` (**takes SD $\sigma$, NOT $\sigma^2$!**) |
+| **Lognormal$(\mu, \sigma^2)$** | $\ln X \sim \mathcal{N}(\mu, \sigma^2)$ | $e^{\mu + \frac{1}{2}\sigma^2}$ | $e^{2\mu+\sigma^2}(e^{\sigma^2}-1)$ | `dlnorm(x, meanlog, sdlog)` |
+| **Beta$(\alpha, \beta)$** | $\dfrac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}x^{\alpha-1}(1-x)^{\beta-1}$ | $\dfrac{\alpha}{\alpha+\beta}$ | $\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ | `dbeta(x, shape1, shape2)` |
+| **Chi-Square $\chi^2_\nu$** | $\text{Gamma}\!\left(\tfrac{\nu}{2},\; \tfrac{1}{2}\right)$ | $\nu$ | $2\nu$ | `dchisq(x, df)` |
+
+### Exact Links Between Poisson, Exponential & Gamma (CS1B Sept 2025 Q1!)
+
+::: {.callout-note}
+## Theorem 2.1 (Poisson Process Duality & Erlang/Gamma Waiting Times)
+In a homogeneous **Poisson process** $\{N(t)\}_{t \ge 0}$ with rate $\lambda > 0$ (independent, stationary increments; $P(N(h)=1)=\lambda h + o(h)$; $P(N(h)\ge 2)=o(h)$):
+1. Event count in $[0, t]$: $N(t) \sim \text{Poisson}(\lambda t)$.
+2. **Memoryless inter-arrival times:** $W_1, W_2, \dots \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$, satisfying $P(W > s + t \mid W > s) = P(W > t)$.
+3. **Time to $k$-th arrival ($S_k = W_1 + \dots + W_k$):**
+   $$S_k \sim \text{Gamma}(k,\; \lambda) \quad \text{and} \quad P(S_k > t) = P\big(N(t) \le k - 1\big) = \sum_{j=0}^{k-1} \frac{e^{-\lambda t}(\lambda t)^j}{j!}.$$
+:::
+
+**Exam application (CS1B Sept 2025 Q1(ii)):** To simulate a $\text{Gamma}(6, 0.5)$ random variable using only Exponential draws, generate **6 independent $\text{Exp}(\text{rate}=0.5)$ random variables** and **sum them**!
+
+---
+
+## 2.3 Generating Random Variables: The Inverse Transform Method
+
+::: {.callout-note}
+## Theorem 2.2 (Inverse Transform Simulation — Continuous & Discrete)
+Let $U \sim \text{Uniform}(0, 1)$:
+1. **Continuous RV** with strictly increasing CDF $F_X(x)$: Set $X = F_X^{-1}(U)$. Then $P(X \le x) = P(F_X^{-1}(U) \le x) = P(U \le F_X(x)) = F_X(x)$.
+   - *Example ($\text{Exp}(\lambda)$):* $1 - e^{-\lambda x} = u \implies X = -\dfrac{1}{\lambda}\ln(1 - U)$ (or $-\frac{1}{\lambda}\ln U$ since $1-U \stackrel{d}{=} U$).
+2. **Discrete RV** taking values $x_0 < x_1 < \dots$: Return the smallest $x_k$ such that $F_X(x_k) \ge U$ (i.e. $F_X(x_{k-1}) < U \le F_X(x_k)$).
+:::
+
+::: {.callout-tip}
+## Real Past Paper Walkthrough — CS1B Sept 2025 Q1(vi) (Inverse-Transform Poisson Loop in R!)
+Exam snippet:
+```r
+x = numeric(A)
+for (j in 1:A) {
+  k = 1
+  u = runif(1, B, 1)
+  while (ppois(k - 1, C) < D) { k = k + 1 }
+  x[j] = E
+}
+```
+To simulate **1,000 values from $\text{Poisson}(5)$**:
+- `A = 1000` (sample size), `B = 0` (lower bound of $\text{Uniform}(0,1)$), `C = 5` (Poisson mean $\lambda$), `D = u` (compare CDF against uniform draw $u$), and **`E = k - 1`** (because `k` starts at `1`, so when `ppois(0, 5) >= u` the loop stops at `k = 1` and must record `x[j] = 0`!).
+:::
+
+---
+
+## 2.4 Worked Examples & Visualising Simulation vs. Exact Density
+
+### Example 2.1 (CS1A April 2025 Q4 — $\text{Gamma}(2, 1)$ MGF, Moments & CDF)
+
+Let $X$ have PDF $f(x) = x e^{-x}$ for $x > 0$ (recognise immediately: $\text{Gamma}(\alpha=2, \lambda=1)$!).
+- **MGF (for $t < 1$):** $M_X(t) = \int_0^\infty x e^{-(1-t)x}\,dx = (1 - t)^{-2}$.
+- **Mean & Variance:** $M'_X(t) = 2(1-t)^{-3} \implies \mathbb{E}[X] = 2$; $M''_X(t) = 6(1-t)^{-4} \implies \mathbb{E}[X^2] = 6 \implies \operatorname{Var}(X) = 6 - 2^2 = 2$.
+- **Exact CDF (integration by parts or Theorem 2.1):** $F_X(x) = 1 - (1 + x)e^{-x}$, so $P(X \le 3) = 1 - 4e^{-3} = \mathbf{0.800852}$.
+
+```{python}
+#| label: fig-univariate-sim
+#| fig-cap: "Left: Density histogram of 200 simulated $\\mathrm{Gamma}(6, 0.5)$ observations (as in CS1B Sept 2025 Q1) overlaid with the exact analytical PDF (mean $= 12$, SD $= 4.90$). Right: Inverse-transform simulation of 1,000 $\\mathrm{Poisson}(5)$ draws vs. exact PMF."
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import gamma as sp_gamma, poisson
+
+CRIMSON = "#C31330"
+NAVY    = "#2B3448"
+SLATE   = "#4E5A7A"
+TEAL    = "#1B7A78"
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3))
+
+# --- Panel 1: CS1B Sep 2025 Q1 Gamma(6, rate=0.5) simulation ---
+rng = np.random.default_rng(1234)
+sim_g = rng.gamma(shape=6, scale=1/0.5, size=200)
+xg = np.linspace(0, 32, 300)
+ax1.hist(sim_g, bins=18, density=True, color=SLATE, alpha=0.55, edgecolor="white", label="200 simulated draws")
+ax1.plot(xg, sp_gamma.pdf(xg, a=6, scale=2.0), color=CRIMSON, lw=2.5, label=r"Exact PDF: $\mathrm{Gamma}(6,\; \lambda=0.5)$")
+ax1.axvline(12.0, color=TEAL, ls="--", lw=1.8, label=r"Theoretical mean $= 6/0.5 = 12$")
+ax1.set_title("CS1B Sep 2025 Q1: Gamma(6, 0.5) Histogram vs. Exact PDF", fontsize=10.0, fontweight="bold", color=NAVY)
+ax1.set_xlabel("$x$")
+ax1.set_ylabel("Probability Density")
+ax1.grid(alpha=0.25)
+ax1.legend(loc="upper right", fontsize=7.8, frameon=True)
+
+# --- Panel 2: Inverse-transform Poisson(5) ---
+u = rng.uniform(0, 1, size=1000)
+x_pois = np.zeros(1000, dtype=int)
+for j in range(1000):
+    k = 1
+    while poisson.cdf(k - 1, 5.0) < u[j]:
+        k += 1
+    x_pois[j] = k - 1
+
+ks = np.arange(0, 15)
+emp_p = np.array([(x_pois == k).mean() for k in ks])
+th_p  = poisson.pmf(ks, 5.0)
+ax2.bar(ks - 0.18, emp_p, width=0.36, color=TEAL, alpha=0.75, label="Inverse-transform sim (n=1,000)")
+ax2.bar(ks + 0.18, th_p, width=0.36, color=CRIMSON, alpha=0.80, label="Exact Poisson(5) PMF")
+ax2.set_title("Inverse-Transform Simulation: Poisson(5)", fontsize=10.0, fontweight="bold", color=NAVY)
+ax2.set_xlabel("Count $k$")
+ax2.set_ylabel("Probability")
+ax2.set_xticks(ks)
+ax2.grid(axis="y", alpha=0.25)
+ax2.legend(loc="upper right", fontsize=7.8, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Python Verification Lab — Ch. 2 Exact Probabilities & Simulation
+
+```{python}
+import numpy as np
+from scipy.stats import gamma as sp_gamma
+
+# 1. CS1A Apr 2025 Q4: Gamma(2, 1) exact CDF
+print(f"Gamma(2,1) P(X <= 3) -> scipy = {sp_gamma.cdf(3, 2, scale=1):.6f} | exact 1 - 4e^-3 = {1 - 4*np.exp(-3):.6f}")
+
+# 2. CS1A Sep 2025 Q8: Geometric(0.07) Type 1 (trials until first defect)
+p = 0.07
+print(f"Geom(0.07) -> E[X] = {1/p:.4f} | SD[X] = {np.sqrt((1-p)/p**2):.4f} | P(X > 10) = {(1-p)**10:.4%}")
+
+# 3. Verify Sum of 6 Exp(rate=0.5) == Gamma(6, rate=0.5)
+rng = np.random.default_rng(2027)
+sum_exp = rng.exponential(scale=2.0, size=(50_000, 6)).sum(axis=1)
+print(f"Sum of 6 Exp(0.5) (50k draws) -> Mean = {sum_exp.mean():.3f} (exact 12.000) | Var = {sum_exp.var():.3f} (exact 24.000)")
 ```

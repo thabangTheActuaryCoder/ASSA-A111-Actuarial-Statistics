@@ -1,54 +1,160 @@
-# Bayesian Inference & Credibility Theory {#sec-09-bayesian-statistics-credibility}
+# Bayesian Statistics & Credibility Theory {#sec-bayesian-credibility}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus 5.1]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L09_Bayesian_Credibility.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** 5.1 (15%) · **2019 CS1 CMP:** Ch. 13 (Bayesian Statistics), Ch. 14 (Credibility Theory) & Ch. 15 (EBCT) · **Slides:** [L09 PDF](slides-pdf/L09_Bayesian_Credibility.pdf)
 :::
 
-::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+Bayesian statistics treats unknown model parameters $\theta$ as random variables updated systematically as claim data arrive, while **Credibility Theory** translates Bayesian updating into the cornerstone actuarial experience-rating formula: blending a policyholder's own claims history with the wider portfolio mean [@assa2027a111; @acted2019cs1; @buhlmann2005credibility].
+
+---
+
+## 9.1 Bayes' Theorem, Conjugate Priors & Loss Functions (2019 CS1 Ch. 13)
+
+Given a **prior density** $f(\theta)$ and sample **likelihood** $f(\mathbf{x} \mid \theta) = \prod_{i=1}^n f(x_i \mid \theta)$, Bayes' Theorem yields the **posterior density**:
+$$f(\theta \mid \mathbf{x}) = \frac{f(\mathbf{x} \mid \theta)\,f(\theta)}{\int f(\mathbf{x} \mid \theta)\,f(\theta)\,d\theta} \;\propto\; \underbrace{f(\mathbf{x} \mid \theta)}_{\text{Likelihood}} \times \underbrace{f(\theta)}_{\text{Prior}}.$$
+
+### Four Must-Know Conjugate Prior–Posterior Families
+
+| Likelihood $X_1, \dots, X_n \mid \theta$ | Conjugate Prior on $\theta$ | Posterior Distribution $\theta \mid \mathbf{x}$ | Posterior Mean (Credibility Form!) |
+| :--- | :--- | :--- | :--- |
+| **Poisson$(\theta)$** ($\sum x_i = S$) | $\text{Gamma}(\alpha, \beta)$ | $\text{Gamma}(\alpha + S,\; \beta + n)$ | $\dfrac{\alpha + S}{\beta + n} = \underbrace{\dfrac{n}{n+\beta}}_{Z}\bar{x} + (1 - Z)\dfrac{\alpha}{\beta}$ |
+| **Binomial$(m, \theta)$** ($k$ successes in $m$ trials) | $\text{Beta}(\alpha, \beta)$ | $\text{Beta}(\alpha + k,\; \beta + m - k)$ | $\dfrac{\alpha + k}{\alpha + \beta + m} = \underbrace{\dfrac{m}{m+\alpha+\beta}}_{Z}\hat{p} + (1 - Z)\dfrac{\alpha}{\alpha+\beta}$ |
+| **Geometric$(\theta)$** *(Type 1, $x_i \ge 1$, **CS1A Apr 2025 Q2!**)* | $\text{Beta}(\alpha, \beta)$ | $\text{Beta}\!\left(\alpha + n,\; \beta + \sum x_i - n\right)$ | $\dfrac{\alpha + n}{\alpha + \beta + \sum x_i}$ |
+| **Normal$(\theta, \sigma^2)$** ($\sigma^2$ known) | $\mathcal{N}(\mu_0, \sigma_0^2)$ | $\mathcal{N}\!\left(\mu_{\text{post}},\; \sigma_{\text{post}}^2\right)$, $\frac{1}{\sigma_{\text{post}}^2} = \frac{n}{\sigma^2} + \frac{1}{\sigma_0^2}$ | $\underbrace{\dfrac{n}{n + \sigma^2/\sigma_0^2}}_{Z}\bar{x} + (1 - Z)\mu_0$ |
+
+### Bayesian Point Estimators Under Three Loss Functions (Syllabus 5.1.4)
+
+Minimising posterior expected loss $\mathbb{E}[L(\hat{\theta}, \theta) \mid \mathbf{x}]$ produces three classic Bayes estimators:
+
+| Loss Function $L(\hat{\theta}, \theta)$ | Formula | Optimal Bayes Estimator $\hat{\theta}_{\text{Bayes}}$ |
+| :--- | :--- | :--- |
+| **Quadratic Error Loss** | $(\hat{\theta} - \theta)^2$ | **Posterior Mean** $\mathbb{E}[\theta \mid \mathbf{x}]$ |
+| **Absolute Error Loss** | $|\hat{\theta} - \theta|$ | **Posterior Median** |
+| **All-or-Nothing (0–1) Loss** | $0$ if $|\hat{\theta}-\theta|<\varepsilon$, else $1$ | **Posterior Mode** (MAP estimator) |
+
+- **Credible Interval (Syllabus 5.1.5):** Unlike a frequentist CI, a $95\%$ Bayesian credible interval $[a, b]$ directly satisfies $P(a \le \theta \le b \mid \mathbf{x}) = 0.95$ (usually equal-tailed: $2.5\%$ and $97.5\%$ posterior quantiles).
+
+---
+
+## 9.2 Bayesian Credibility vs. Empirical Bayes Credibility Theory (EBCT)
+
+The **credibility premium formula** blends a risk's own average experience $\bar{X}$ with the collective prior mean $\mu$:
+$$\text{Credibility Premium} = Z\bar{X} + (1 - Z)\mu, \qquad Z = \frac{n}{n + k} \in [0, 1],$$
+where $k = \dfrac{\mathbb{E}[\operatorname{Var}(X \mid \theta)]}{\operatorname{Var}(\mathbb{E}[X \mid \theta])} = \dfrac{\mathbb{E}[s^2(\theta)]}{\operatorname{Var}[m(\theta)]}$ is the ratio of **within-risk variance** to **between-risk variance**!
+
+- **Behaviour of $Z$:**
+  - $Z \to 1$ as $n \to \infty$ (more years of own data $\implies$ trust own experience!) or as between-risk heterogeneity $\operatorname{Var}[m(\theta)]$ grows.
+  - $Z \to 0$ when within-risk volatility $\mathbb{E}[s^2(\theta)]$ is huge (noisy own claims $\implies$ shrink toward portfolio mean $\mu$!).
+
+### EBCT Model 1 (Constant Exposure Across $N$ Risks, $n$ Years Each — 2019 CS1 Ch. 15)
+
+When we do **not** assume parametric likelihoods or priors, **Empirical Bayes Credibility Theory (EBCT)** estimates the structural parameters $m = \mathbb{E}[m(\theta)]$, $s^2 = \mathbb{E}[s^2(\theta)]$, and $v = \operatorname{Var}[m(\theta)]$ directly from a $N \times n$ matrix of portfolio claims $X_{ij}$ ($i = 1,\dots,N$ risks; $j = 1,\dots,n$ years):
+
+$$\hat{m} = \bar{X} = \frac{1}{N}\sum_{i=1}^N \bar{X}_i, \qquad \hat{s}^2 = \frac{1}{N(n-1)}\sum_{i=1}^N \sum_{j=1}^n (X_{ij} - \bar{X}_i)^2, \qquad \hat{v} = \frac{1}{N-1}\sum_{i=1}^N (\bar{X}_i - \bar{X})^2 - \frac{\hat{s}^2}{n}.$$
+
+Then $Z = \dfrac{n}{n + \hat{s}^2 / \hat{v}}$ (if $\hat{v} \le 0$, set $Z = 0$!), and Risk $i$'s credibility premium is $Z\bar{X}_i + (1 - Z)\hat{m}$.
+
+### EBCT Model 2 (Varying Risk Volumes $P_{ij}$ — Syllabus 5.1.8)
+
+When risk $i$ has known exposure/volume $P_{ij}$ in year $j$ (let $P_i = \sum_{j=1}^n P_{ij}$, $P = \sum_{i=1}^N P_i$, $X_{ij} = Y_{ij}/P_{ij}$ = claims per unit volume, $\bar{X}_i = \sum_j Y_{ij}/P_i$, $\bar{X} = \sum_i \sum_j Y_{ij}/P$):
+$$\hat{m} = \bar{X}, \qquad \hat{s}^2 = \frac{1}{N(n-1)}\sum_{i=1}^N \sum_{j=1}^n P_{ij}(X_{ij} - \bar{X}_i)^2, \qquad \hat{v} = \frac{1}{P^*}\left[\frac{1}{Nn - 1}\sum_{i=1}^N \sum_{j=1}^n P_{ij}(X_{ij} - \bar{X})^2 - \hat{s}^2\right],$$
+where $P^* = \dfrac{1}{N(n-1)}\sum_{i=1}^N P_i\left(1 - \dfrac{P_i}{P}\right)$, and Risk $i$'s **individual credibility factor** is $Z_i = \dfrac{P_i}{P_i + \hat{s}^2 / \hat{v}}$!
+
+::: {.callout-important}
+## Bayesian Credibility vs. EBCT (Syllabus 5.1.9 — Classic 4-Mark Comparison!)
+- **Bayesian Credibility:** Requires specifying exact parametric distributions for both the likelihood and prior; yields exact posterior distributions & credible intervals; best when reliable prior knowledge exists and data are scarce.
+- **Empirical Bayes (EBCT):** Non-parametric (no distributional assumptions needed — uses only first two moments); estimates $m, s^2, v$ from collateral portfolio data; requires a sufficiently large, homogeneous portfolio of $N$ risks (otherwise $\hat{v}$ can even turn negative!).
 :::
 
-## 2027 Syllabus Objectives Checklist
+---
 
-- [ ] **5.1.1–5.1.3 Bayes' theorem, prior/posterior distributions, and conjugate prior families.**
-- [ ] **5.1.4–5.1.5 Loss functions (quadratic, absolute, 0–1) for Bayes estimators; credible intervals.**
-- [ ] **5.1.6–5.1.9 Credibility premium formula Z*Xbar + (1-Z)*mu, Bayesian credibility, and Empirical Bayes Credibility Theory (EBCT Models 1 & 2).**
+## 9.3 Worked Examples & Visualising Bayesian Updating & Credibility Shrinkage
 
-## Core Theory, Definitions & Proofs
+### Example 9.1 (CS1A April 2025 Q2 — Beta–Geometric Conjugate Updating)
 
-::: {#thm-09-bayesian-statistics-credibility-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Bayesian Inference & Credibility Theory** here.
-:::
+$X \sim \text{Geom}(p)$ (Type 1: $x = 1, 2, \dots$), prior $f(p) = \dfrac{\Gamma(12)}{\Gamma(5)\Gamma(7)}p^4(1-p)^6 \implies p \sim \mathbf{\text{Beta}(5, 7)}$. A sample of $n = 20$ has $\bar{x} = 26 \implies \sum x_i = 520$.
+- Likelihood: $L(p) \propto p^{20}(1-p)^{520 - 20} = p^{20}(1-p)^{500}$.
+- Posterior: $f(p \mid \mathbf{x}) \propto p^{4+20}(1-p)^{6+500} = p^{24}(1-p)^{506} \implies p \mid \mathbf{x} \sim \mathbf{\text{Beta}(25,\; 507)}$.
+- Posterior Mean (quadratic loss) $= \dfrac{25}{25 + 507} = \mathbf{0.046992}$; Posterior Mode (all-or-nothing loss) $= \dfrac{25 - 1}{25 + 507 - 2} = \dfrac{24}{530} = \mathbf{0.045283}$.
 
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
-:::
+### Example 9.2 (EBCT Model 1 — 3 Risks Over 4 Years)
 
-## Visual Intuition & Diagrams
+Claims matrix: Risk 1 $= (12, 15, 14, 11)$ ($\bar{X}_1 = 13.0$), Risk 2 $= (20, 24, 18, 22)$ ($\bar{X}_2 = 21.0$), Risk 3 $= (30, 28, 34, 32)$ ($\bar{X}_3 = 31.0$):
+- $\hat{m} = \mathbf{21.6667}$, $\quad \hat{s}^2 = \frac{1}{3}(3.3333 + 6.6667 + 6.6667) = \mathbf{5.5556}$,
+- $\hat{v} = 81.3333 - \dfrac{5.5556}{4} = \mathbf{79.9444} \implies Z = \dfrac{4}{4 + 5.5556/79.9444} = \mathbf{0.9829}$ (very high credibility because between-risk variance $\hat{v} = 79.94$ vastly exceeds within-risk noise $\hat{s}^2 = 5.56$!).
+- Credibility premiums: Risk 1 $= \mathbf{13.148}$, Risk 2 $= \mathbf{21.011}$, Risk 3 $= \mathbf{30.841}$ (notice gentle shrinkage toward $\hat{m} = 21.667$!).
 
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+```{python}
+#| label: fig-bayes-credibility
+#| fig-cap: "Left: Gamma–Poisson Bayesian updating from a wide prior $\\mathrm{Gamma}(4, 2)$ (mean $= 2$) to a sharper posterior $\\mathrm{Gamma}(19, 7)$ (mean $= 2.71$) after observing $n = 5$ years with $\\bar{x} = 3$. Right: Credibility weight $Z = n/(n+k)$ as experience $n$ grows across low, medium, and high noise-to-signal ratios $k = s^2/v$."
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import gamma as sp_gamma
 
-## Worked Exam-Style Examples
+CRIMSON = "#C31330"
+NAVY    = "#2B3448"
+SLATE   = "#4E5A7A"
+TEAL    = "#1B7A78"
+GOLD    = "#C98A2B"
 
-::: {.exam-box}
-**Worked Example 9.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
-:::
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3))
 
-## Recurring Questions, Examiner Traps & MCQ Patterns
+# --- Panel 1: Gamma-Poisson Prior vs Posterior ---
+lam = np.linspace(0, 6.0, 400)
+prior_pdf = sp_gamma.pdf(lam, a=4, scale=1/2)
+post_pdf  = sp_gamma.pdf(lam, a=19, scale=1/7)
 
-::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Bayesian Inference & Credibility Theory** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
-:::
+ax1.plot(lam, prior_pdf, color=SLATE, lw=2.3, ls="--", label=r"Prior $\mathrm{Gamma}(4, 2)$ (mean = 2.00)")
+ax1.plot(lam, post_pdf, color=CRIMSON, lw=2.6, label=r"Posterior $\mathrm{Gamma}(19, 7)$ (mean = 2.71)")
+ax1.fill_between(lam, post_pdf, color=CRIMSON, alpha=0.14)
+ax1.axvline(2.0, color=SLATE, ls=":", lw=1.4)
+ax1.axvline(3.0, color=TEAL, ls="-.", lw=1.8, label=r"Sample mean $\bar{x} = 3.00$ ($n=5$)")
+ax1.axvline(19/7, color=CRIMSON, ls=":", lw=1.8)
+ax1.set_title(r"Gamma–Poisson Updating ($Z = 5/7 = 71.4\%$)", fontsize=10.2, fontweight="bold", color=NAVY)
+ax1.set_xlabel(r"Claim Rate $\lambda$")
+ax1.set_ylabel("Density")
+ax1.grid(alpha=0.25)
+ax1.legend(loc="upper right", fontsize=7.8, frameon=True)
 
-## Computational Lab (Python / R)
+# --- Panel 2: Credibility Weight Z(n) ---
+n_grid = np.linspace(0, 30, 200)
+for k_val, col, lbl in [(0.5, TEAL, r"Low noise ($k = s^2/v = 0.5$)"),
+                        (3.0, NAVY, r"Moderate ($k = 3.0$)"),
+                        (12.0, CRIMSON, r"High noise ($k = 12.0$)")]:
+    ax2.plot(n_grid, n_grid / (n_grid + k_val), color=col, lw=2.4, label=lbl)
+ax2.axhline(1.0, color=SLATE, ls=":", lw=1.2)
+ax2.set_title(r"Credibility Factor $Z = n / (n + k)$ vs. Exposure $n$", fontsize=10.2, fontweight="bold", color=NAVY)
+ax2.set_xlabel("Years of Own Experience $n$")
+ax2.set_ylabel("Credibility Weight $Z$")
+ax2.set_ylim(0, 1.05)
+ax2.grid(alpha=0.25)
+ax2.legend(loc="lower right", fontsize=8.0, frameon=True)
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+plt.tight_layout()
+plt.show()
+```
+
+### Python Verification Lab — Ch. 9 Conjugate Updating & EBCT Model 1
+
+```{python}
+import numpy as np
+
+# 1. CS1A Apr 2025 Q2: Beta(5,7) + n=20, xbar=26 (Type 1 Geom)
+alpha_p, beta_p = 5 + 20, 7 + (20*26 - 20)
+print(f"CS1A Apr 2025 Q2 -> Post Beta({alpha_p}, {beta_p}) | Mean = {alpha_p/(alpha_p+beta_p):.6f} | Mode = {(alpha_p-1)/(alpha_p+beta_p-2):.6f}")
+
+# 2. Gamma-Poisson Credibility
+Z_gp = 5 / (5 + 2)
+print(f"Gamma-Poisson    -> Z = {Z_gp:.4f} | Cred Prem = {Z_gp*3 + (1-Z_gp)*2:.4f} (exact 19/7 = {19/7:.4f})")
+
+# 3. EBCT Model 1
+X = np.array([[12.,15.,14.,11.], [20.,24.,18.,22.], [30.,28.,34.,32.]])
+xb_i = X.mean(axis=1)
+m_hat  = xb_i.mean()
+s2_hat = X.var(axis=1, ddof=1).mean()
+v_hat  = xb_i.var(ddof=1) - s2_hat / X.shape[1]
+Z_eb   = X.shape[1] / (X.shape[1] + s2_hat / v_hat)
+cred   = Z_eb * xb_i + (1 - Z_eb) * m_hat
+print(f"EBCT Model 1     -> m = {m_hat:.4f} | s^2 = {s2_hat:.4f} | v = {v_hat:.4f} | Z = {Z_eb:.4f}")
+print(f"                    Credibility premiums = {np.round(cred, 3)}")
 ```

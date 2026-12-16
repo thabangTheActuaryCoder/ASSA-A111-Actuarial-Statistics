@@ -8,25 +8,48 @@
 \assatitleframe
   {PART II: RANDOM VARIABLES \& DISTRIBUTIONS (20\%) \quad|\quad LECTURE 2 OF 10}
   {Univariate Distributions \& Simulation}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 2.1 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Discrete \& continuous families, Poisson--Exp--Gamma duality \& Inverse-Transform simulation}
+  {ASSA A111 Syl 2.1 \quad|\quad 2019 CS1 CMP Ch. 1}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 2.1}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{Orange Book Distributions \& R Parameter Traps \hfill \sylref{Syl 2.1 · CS1 Ch. 1}}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Distribution} & \textbf{Mean} & \textbf{Variance} & \textbf{R Syntax} & \textbf{Exam / R Trap} \\
+    \midrule
+    $\mathrm{Binomial}(n,p)$ & $np$ & $np(1-p)$ & \texttt{dbinom(x, n, p)} & --- \\
+    $\mathrm{Poisson}(\lambda)$ & $\lambda$ & $\lambda$ & \texttt{dpois(x, lam)} & Mean $=$ Variance \\
+    $\mathrm{Geom}(p)$ Type 1 ($x\ge 1$) & $1/p$ & $(1-p)/p^2$ & \texttt{dgeom(x-1, p)} & \textbf{R counts failures ($x-1$)!} \\
+    $\mathrm{Exp}(\lambda)$ & $1/\lambda$ & $1/\lambda^2$ & \texttt{dexp(x, rate=lam)} & Takes \textbf{rate}, not mean \\
+    $\mathrm{Gamma}(\alpha,\lambda)$ & $\alpha/\lambda$ & $\alpha/\lambda^2$ & \texttt{dgamma(x, shape, rate)} & Always name \texttt{rate=} \\
+    $\mathcal{N}(\mu,\sigma^2)$ & $\mu$ & $\sigma^2$ & \texttt{dnorm(x, mean, sd)} & \textbf{Takes SD $\sigma$, NOT $\sigma^2$!} \\
+    $\mathrm{Beta}(\alpha,\beta)$ & $\frac{\alpha}{\alpha+\beta}$ & $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ & \texttt{dbeta(x, a, b)} & Conjugate for Binom \& Geom \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+  \begin{block}{Poisson Process Duality \& Gamma Simulation (CS1B Sept 2025 Q1)}
+    $N(t)\sim\mathrm{Poisson}(\lambda t) \iff$ inter-arrivals $W_i\stackrel{\text{iid}}{\sim}\mathrm{Exp}(\lambda)$ (memoryless!) $\iff S_k = \sum_{i=1}^k W_i \sim \mathrm{Gamma}(k, \lambda)$.\\
+    To simulate $\mathrm{Gamma}(6, 0.5)$ from Exponentials: sum \textbf{6 independent $\mathrm{Exp}(0.5)$ draws}!
+  \end{block}
+\end{frame}
+
+\begin{frame}[t]{Inverse-Transform Simulation \& Worked Examples \hfill \sylref{CS1A Apr 25 Q4 · CS1B Sep 25 Q1}}
+  \footnotesize
+  \begin{block}{Inverse Transform Method ($U \sim \mathrm{Uniform}(0,1)$)}
     \begin{itemize}
-        \item 2.1.1 Discrete distributions: geometric, binomial, negative binomial, hypergeometric, Poisson, discrete uniform.
-        \item 2.1.2 Continuous distributions: normal, lognormal, exponential, gamma, chi-square, t, F, beta, uniform.
-        \item 2.1.3 Evaluate probabilities and quantiles analytically and via software.
-        \item 2.1.4 Poisson process characteristics and connection to the Poisson distribution.
-        \item 2.1.5–2.1.6 Inverse transform method and random variate generation in R/Python.
+      \item \textbf{Continuous:} Set $X = F_X^{-1}(U)$ (e.g. $\mathrm{Exp}(\lambda) \implies X = -\frac{1}{\lambda}\ln(1-U)$).
+      \item \textbf{Discrete:} Return smallest $x_k$ such that $F_X(x_k) \ge U$.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \begin{exampleblock}{CS1B Sept 2025 Q1(vi) --- Inverse-Transform Poisson(5) R Loop}
+    \texttt{x <- numeric(1000); for(j in 1:1000)\{ k <- 1; u <- runif(1,0,1); while(ppois(k-1,5)<u) k<-k+1; x[j] <- k-1 \}}\\
+    Key trap: \texttt{E = k - 1} (so if \texttt{ppois(0,5) >= u}, loop stops at \texttt{k=1} and records \texttt{0}!).
+  \end{exampleblock}
+  \begin{exampleblock}{CS1A April 2025 Q4 ($\mathrm{Gamma}(2,1)$) \& Sept 2025 Q8 ($\mathrm{Geom}(0.07)$)}
+    $f(x)=xe^{-x}\implies M_X(t)=(1-t)^{-2}$, $\mathbb{E}[X]=2, \mathrm{Var}(X)=2$, $P(X\le 3)=1-4e^{-3}=\mathbf{0.800852}$.\\
+    $\mathrm{Geom}(0.07)$ Type 1: $\mathbb{E}[X]=\mathbf{14.2857}$, $\mathrm{SD}=\mathbf{13.7766}$, $P(X>10)=0.93^{10}=\mathbf{48.40\%}$.
   \end{exampleblock}
 \end{frame}
 

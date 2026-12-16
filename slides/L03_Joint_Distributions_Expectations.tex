@@ -8,25 +8,38 @@
 \assatitleframe
   {PART II: RANDOM VARIABLES \& DISTRIBUTIONS (20\%) \quad|\quad LECTURE 3 OF 10}
   {Joint Distributions, Conditional Expectations \& Generating Functions}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 2.2 – 2.4 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Marginals, independence traps, Tower Property, Eve's Law, Compound Poisson \& MGF/CGF}
+  {ASSA A111 Syl 2.2--2.4 \quad|\quad 2019 CS1 CMP Ch. 2, 3 \& 4}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 2.2 – 2.4}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{Joint Distributions, Tower Property \& Eve's Law \hfill \sylref{Syl 2.2--2.3 · CS1 Ch. 3--4}}
+  \footnotesize
+  \begin{block}{Independence, Covariance \& Linear Combinations}
     \begin{itemize}
-        \item 2.2.1–2.2.2 Marginal and conditional distributions; conditions for independence.
-        \item 2.2.3–2.2.4 Expectations of functions, covariance, correlation, and linear combinations.
-        \item 2.3.1–2.3.2 Conditional expectation, Tower Law E[E[Y|X]] = E[Y], and Law of Total Variance.
-        \item 2.4.1–2.4.2 Moment Generating Functions (MGFs) and Cumulant Generating Functions (CGFs).
+      \item $f_{X|Y}(x|y) = f_{X,Y}(x,y)/f_Y(y)$. Independent $\iff f_{X,Y}(x,y)=f_X(x)f_Y(y)$ on a \textbf{rectangular support} ($\operatorname{Cov}=0$ alone does \emph{not} prove independence!).
+      \item $\operatorname{Var}(aX+bY+c) = a^2\operatorname{Var}(X)+b^2\operatorname{Var}(Y)+2ab\operatorname{Cov}(X,Y)$.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \begin{block}{Theorem 3.1 (Tower Property \& Law of Total Variance / Eve's Law)}
+    $$\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}[Y\mid X]\big], \qquad \operatorname{Var}(Y) = \mathbb{E}\big[\operatorname{Var}(Y\mid X)\big] + \operatorname{Var}\big(\mathbb{E}[Y\mid X]\big).$$
+    \textbf{Compound $S=\sum_{i=1}^N X_i$:} $\mathbb{E}[S]=\mathbb{E}[N]\mathbb{E}[X]$, $\operatorname{Var}(S)=\mathbb{E}[N]\operatorname{Var}(X)+\operatorname{Var}(N)(\mathbb{E}[X])^2$ ($=\lambda\mathbb{E}[X^2]$ for Compound Poisson).
+  \end{block}
+  \begin{exampleblock}{CS1A Sept 2025 Q1 ($p_{X,Y}(x,y) = e^{-y}y^x/(2^y x!)$, $Y\sim\mathrm{Geom}(0.5)$)}
+    $p_{X|Y}(x|y) = e^{-y}y^x/x! \implies X|Y \sim \mathbf{\mathrm{Poisson}(Y)}$.\\
+    $\mathbb{E}[X] = \mathbb{E}[Y] = \mathbf{2}$, \quad $\operatorname{Var}(X) = \mathbb{E}[Y] + \operatorname{Var}(Y) = 2 + 2 = \mathbf{4}$ (overdispersed!).
   \end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Moment \& Cumulant Generating Functions \hfill \sylref{Syl 2.4 · CS1 Ch. 2}}
+  \footnotesize
+  \begin{block}{MGF $M_X(t)=\mathbb{E}[e^{tX}]$ \& CGF $C_X(t)=\ln M_X(t)$}
+    \begin{itemize}
+      \item \textbf{Raw moments:} $\mathbb{E}[X^k] = M_X^{(k)}(0)$; always $M_X(0) = 1$; $M_{aX+b}(t) = e^{bt}M_X(at)$.
+      \item \textbf{Independent sums:} $M_{X+Y}(t) = M_X(t)M_Y(t)$ and $C_{X+Y}(t) = C_X(t) + C_Y(t)$.
+      \item \textbf{CGF shortcut (gives CENTRAL moments directly!):}
+      $$\kappa_1 = C'_X(0) = \mathbb{E}[X], \qquad \kappa_2 = C''_X(0) = \operatorname{Var}(X), \qquad \kappa_3 = C'''_X(0) = \mathbb{E}\big[(X-\mu)^3\big].$$
+    \end{itemize}
+  \end{block}
 \end{frame}
 
 \end{document}

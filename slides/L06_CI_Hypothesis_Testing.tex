@@ -8,24 +8,34 @@
 \assatitleframe
   {PART III: STATISTICAL INFERENCE (25\%) \quad|\quad LECTURE 6 OF 10}
   {Confidence Intervals, Hypothesis Testing \& Goodness of Fit}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 3.2 – 3.3 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Exact \& asymptotic CIs, paired vs. two-sample $t$, Type I/II errors, Power \& $\chi^2$ tests}
+  {ASSA A111 Syl 3.2--3.3 \quad|\quad 2019 CS1 CMP Ch. 8 \& Ch. 9}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 3.2 – 3.3}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{Confidence Intervals \& Hypothesis Testing \hfill \sylref{Syl 3.2--3.3 · CS1 Ch. 8--9}}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Exact / Asymptotic $100(1-\alpha)\%$ CI} & \textbf{Key Note} \\
+    \midrule
+    Mean $\mu$ ($\sigma$ unknown) & $\bar{x} \pm t_{\alpha/2;\,n-1}\,s/\sqrt{n}$ & Replace $t$ with $z$ if $\sigma$ known \\
+    Variance $\sigma^2$ & $\big[(n-1)s^2/\chi^2_{\alpha/2;\,n-1},\; (n-1)s^2/\chi^2_{1-\alpha/2;\,n-1}\big]$ & Asymmetric! \\
+    Proportion $p$ & $\hat{p} \pm z_{\alpha/2}\sqrt{\hat{p}(1-\hat{p})/n}$ & Large $n$ ($n\hat{p}, n(1-\hat{p})>5$) \\
+    Paired diff $\mu_D$ & $\bar{d} \pm t_{\alpha/2;\,n-1}\,s_d/\sqrt{n}$ & Same subjects before/after ($df=n-1$!) \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{4pt}
+  \begin{block}{Errors, Power \& $\chi^2$ Tests}
     \begin{itemize}
-        \item 3.2.1–3.2.8 Confidence \& prediction intervals (normal, binomial, Poisson, two-sample, paired, bootstrap).
-        \item 3.3.1 Null/alternative, simple/composite hypotheses, Type I/II errors, p-value, power, likelihood ratio.
-        \item 3.3.2–3.3.3 One-sample, two-sample, paired, and permutation non-parametric hypothesis tests.
-        \item 3.3.4–3.3.5 Chi-square goodness-of-fit tests (with estimated parameters) and contingency tables.
+      \item \textbf{Type I ($\alpha$):} Reject true $H_0$; \textbf{Type II ($\beta$):} Fail to reject false $H_0$; $\mathrm{Power} = 1 - \beta$. Reject $H_0 \iff p\text{-value} < \alpha$.
+      \item \textbf{$\chi^2$ Goodness-of-Fit:} $X^2 = \sum (O_i - E_i)^2/E_i \sim \chi^2_{k-1-m}$ (pool $E_i < 5$ first; subtract $m$ estimated params!).
+      \item \textbf{$r\times c$ Contingency Table:} $E_{ij} = R_i C_j / n$, $\nu = (r-1)(c-1)$.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \begin{exampleblock}{CS1A April 2025 Q7 (Speed CI) \& Q8 (Paired $t$-Test)}
+    Q7 ($n=64, \bar{x}=64.2, s=4.8$): $t_{0.025}(63)=1.9983 \implies \mathbf{(63.0010,\; 65.3990)}$ mph.\\
+    Q8 (10 students before/after): $\bar{d}=\mathbf{6.50}, s_d=\mathbf{3.1358} \implies t_9=\mathbf{6.5549}$ ($p=\mathbf{0.000052}$, reject $H_0$!).
   \end{exampleblock}
 \end{frame}
 

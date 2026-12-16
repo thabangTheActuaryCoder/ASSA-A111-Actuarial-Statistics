@@ -1,58 +1,162 @@
-# Data Analysis & Exploratory Visualisation {#sec-01-data-analysis-eda}
+# Data Analysis & Exploratory Visualisation {#sec-data-analysis}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus 1.1 – 1.2]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L01_Data_Analysis_EDA.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** 1.1 – 1.2 (10%) · **2019 CS1 CMP:** Ch. 10 (Data Analysis) · **Slides:** [L01 PDF](slides-pdf/L01_Data_Analysis_EDA.pdf)
 :::
+
+Every actuarial modelling exercise begins with understanding the data before fitting a single distribution or regression. In **ASSA Subject A111**, Data Analysis carries **10%** of the syllabus and appears routinely in both **Paper A (CS1A)** — testing summary statistics, correlation measures, data types, and PCA concepts — and **Paper B (CS1B)**, where candidates explore datasets, produce publication-ready R plots, and verify reproducibility [@assa2027a111; @acted2019cs1].
+
+---
+
+## 1.1 Purpose, Stages, Data Sources & Reproducible Research
+
+### Aims & Scientific Stages of Data Analysis
+
+| Aim | Core Objective | Actuarial Example |
+| :--- | :--- | :--- |
+| **Descriptive** | Summarise historical patterns without generalising | Claims frequency & average severity by region in 2025 |
+| **Inferential** | Draw formal conclusions about an underlying population from a sample | Testing whether mean motor claim severity exceeds R15,000 |
+| **Predictive** | Forecast future unseen outcomes using covariates | Predicting next year's claim frequency with a Poisson GLM |
+
+**Seven Scientific Stages (ASSA Syllabus 1.1.2):** (1) Develop a well-defined research question; (2) identify & collect data; (3) clean, validate & handle missing/corrupt values; (4) exploratory data analysis (EDA); (5) statistical modelling & estimation; (6) communicate findings clearly to stakeholders; (7) document code and decisions for **reproducibility**.
+
+### Data Structures & Reproducible Research
+
+- **Cross-sectional data:** Multiple subjects observed at a **single point in time** (or over one single period, e.g. CS1A April 2025 Q9: cyber claims received over the last year grouped by size band).
+- **Time-series data:** A **single entity** tracked sequentially over multiple time periods (e.g. monthly South African CPI inflation).
+- **Longitudinal (Panel) data:** **Multiple subjects** tracked repeatedly over time (combines cross-sectional & time-series).
+- **Reproducible Research (Syllabus 1.1.4):** Another analyst must be able to regenerate the *exact* same numbers, tables, and charts from the raw data. Required elements: (i) raw data preserved unaltered, (ii) scripted code (R/Python, not undocumented point-and-click edits), (iii) fixed random seeds (`set.seed(...)`), (iv) recorded software/package versions, and (v) clear narrative documentation (e.g. R Markdown / Quarto).
+
+---
+
+## 1.2 Summary Statistics, Correlation & Principal Components Analysis (PCA)
+
+### Location, Dispersion & Skewness
+
+For a sample $x_1, \dots, x_n$:
+- **Sample Mean:** $\bar{x} = \dfrac{1}{n}\sum_{i=1}^n x_i$ (sensitive to outliers).
+- **Sample Median & Mode:** Robust to extreme right/left outliers; for right-skewed claim distributions, typically $\text{Mode} < \text{Median} < \text{Mean}$.
+- **Sample Variance (Unbiased):** $s^2 = \dfrac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2 = \dfrac{1}{n-1}\left(\sum x_i^2 - n\bar{x}^2\right)$.
+- **Interquartile Range (IQR):** $\text{IQR} = Q_3 - Q_1$; standard boxplot outlier fences sit at $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$.
+
+### Three Measures of Bivariate Correlation (Syllabus 1.2.2)
+
+| Measure | Formula | What It Measures | Robust to Outliers / Non-Linear Monotonicity? |
+| :--- | :--- | :--- | :---: |
+| **Pearson's $r$** | $r = \dfrac{S_{xy}}{\sqrt{S_{xx} S_{yy}}} = \dfrac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum(x_i-\bar{x})^2\sum(y_i-\bar{y})^2}}$ | Strength of **linear** association | **No** (strongly pulled by extreme values!) |
+| **Spearman's $\rho_S$** | Pearson's $r$ applied to **ranks**; with no ties: $1 - \dfrac{6\sum d_i^2}{n(n^2-1)}$ | Strength of **monotonic** association | **Yes** (invariant to strictly increasing transforms) |
+| **Kendall's $\tau$** | $\tau = \dfrac{n_c - n_d}{\binom{n}{2}} = \dfrac{n_c - n_d}{\frac{1}{2}n(n-1)}$ (concordant minus discordant pairs) | Rank concordance probability $P\big((X_1-X_2)(Y_1-Y_2)>0\big) - P(<0)$ | **Yes** (most robust; directly used in copulas in A212!) |
 
 ::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+## Formal Inference on Pearson's $r$ (ASSA Formulae & Tables)
+1. **Exact $t$-test for $H_0: \rho = 0$** (bivariate Normal):
+   $$T = \frac{r\sqrt{n - 2}}{\sqrt{1 - r^2}} \sim t_{n-2}.$$
+2. **Fisher's $z$-transformation** (for testing $H_0: \rho = \rho_0 \neq 0$ or building a CI for $\rho$):
+   $$Z_r = \frac{1}{2}\ln\!\left(\frac{1 + r}{1 - r}\right) \approx \mathcal{N}\!\left(\frac{1}{2}\ln\!\left(\frac{1 + \rho}{1 - \rho}\right),\; \frac{1}{n - 3}\right).$$
 :::
 
-## 2027 Syllabus Objectives Checklist
+### Principal Components Analysis (PCA — Syllabus 1.2.3)
 
-- [ ] **1.1.1 Describe descriptive, inferential, and predictive aims of data analysis.**
-- [ ] **1.1.2 Describe the stages of conducting a data analysis scientifically and suitable tools.**
-- [ ] **1.1.3 Describe data sources and characteristics, including extremely large data sets.**
-- [ ] **1.1.4 Explain reproducible research and the elements required to achieve it.**
-- [ ] **1.2.1 Compute summary statistics and undertake exploratory data visualisations.**
-- [ ] **1.2.2 Define, compute, and interpret Pearson's, Spearman's, and Kendall's correlation.**
-- [ ] **1.2.3 Apply Principal Components Analysis (PCA) for dimensionality reduction.**
+PCA reduces a $p$-dimensional correlated dataset $\mathbf{X}$ into orthogonal linear combinations (**principal components**) $Z_j = \mathbf{e}_j^\top \mathbf{X}$ ($j = 1, \dots, p$):
+- The loading vectors $\mathbf{e}_1, \dots, \mathbf{e}_p$ are the **unit-norm eigenvectors** of the covariance matrix $\mathbf{S}$ (or correlation matrix $\mathbf{R}$ when variables have different measurement scales — *always standardise when units differ!*).
+- The corresponding **eigenvalues** $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p \ge 0$ equal $\operatorname{Var}(Z_j)$, and the proportion of total variance explained by the first $k$ components is $\dfrac{\sum_{j=1}^k \lambda_j}{\sum_{j=1}^p \lambda_j}$.
+- **R Paper B Commands:** `prcomp(X, scale. = TRUE)` $\to$ `summary(pca)` (proportion of variance), `pca$rotation` (loadings), `screeplot(pca, type = "l")`.
 
-## Core Theory, Definitions & Proofs
+---
 
-::: {#thm-01-data-analysis-eda-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Data Analysis & Exploratory Visualisation** here.
-:::
+## 1.3 Worked Examples & Visual Intuition
 
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
-:::
+### Example 1.1 (CS1A April 2025 Q1 — Corrupted Frequency Table, Mean, Mode & Median)
 
-## Visual Intuition & Diagrams
+A breakdown-recovery survey records household car counts: `0` cars (6), `1` car (13), `2` cars (11), `3` cars (6), and `4` cars ($x$, corrupted). The sample mean is reported as $\bar{x} = 1.667$ (to 3 d.p.).
 
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+1. **Find $x$:** Total count $n = 36 + x$; sum of values $\sum f_i x_i = 0(6) + 1(13) + 2(11) + 3(6) + 4x = 53 + 4x$.
+   $$\frac{53 + 4x}{36 + x} = 1.667 \implies 53 + 4x = 60.012 + 1.667x \implies 2.333x = 7.012 \implies x = \mathbf{3}.$$
+2. **Mode & Median:** With $x = 3$, $n = 39$. The **mode** is **1 car** (highest frequency = 13). The **median** sits at position $(39+1)/2 = 20$: cumulative frequencies are $6$ (for 0), $19$ (for $\le 1$), $30$ (for $\le 2$) $\implies$ median = **2 cars**.
+3. **Analyst's Claim ("both mode and median could be found assuming $x$ is small"):**
+   - **Mode:** **Correct** — for any small $x < 13$, `1` remains the unique mode.
+   - **Median:** **Incorrect!** If $x = 0$ ($n=36$), the median lies halfway between the 18th and 19th values, which are **both 1** ($\text{median} = 1$)! If $x = 1$ ($n=37$), the 19th value is **1**; if $x = 2$ ($n=38$), the median is **1.5**; only for $x \ge 3$ does the median reach **2**!
 
-## Worked Exam-Style Examples
+```{python}
+#| label: fig-eda-corr-pca
+#| fig-cap: "Left: Effect of a single leverage outlier on Pearson's $r$ (drops from $1.00$ to $0.90$) while rank-based Spearman's $\\rho_S$ and Kendall's $\\tau$ remain exactly $1.00$. Right: Sensitivity of the sample median to the corrupted frequency $x$ in CS1A April 2025 Q1."
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import pearsonr, spearmanr, kendalltau
 
-::: {.exam-box}
-**Worked Example 1.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
-:::
+CRIMSON = "#C31330"
+NAVY    = "#2B3448"
+SLATE   = "#4E5A7A"
+TEAL    = "#1B7A78"
+GOLD    = "#C98A2B"
 
-## Recurring Questions, Examiner Traps & MCQ Patterns
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3))
 
-::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Data Analysis & Exploratory Visualisation** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
-:::
+# --- Panel 1: Outlier impact on Pearson vs Spearman/Kendall ---
+x = np.array([10, 15, 20, 25, 30, 35, 40, 80], dtype=float)
+y = np.array([12, 18, 22, 29, 31, 38, 44, 50], dtype=float)
+r_p = pearsonr(x, y)[0]
+r_s = spearmanr(x, y)[0]
+r_k = kendalltau(x, y)[0]
 
-## Computational Lab (Python / R)
+ax1.scatter(x[:-1], y[:-1], color=NAVY, s=55, zorder=5, label="Regular observations")
+ax1.scatter([x[-1]], [y[-1]], color=CRIMSON, s=85, marker="D", zorder=6, label="High-leverage outlier (80, 50)")
+m_all, b_all = np.polyfit(x, y, 1)
+m_cln, b_cln = np.polyfit(x[:-1], y[:-1], 1)
+xg = np.linspace(8, 84, 100)
+ax1.plot(xg, m_cln*xg + b_cln, color=TEAL, ls="--", lw=1.8, label="OLS without outlier")
+ax1.plot(xg, m_all*xg + b_all, color=CRIMSON, lw=2.2, label="OLS with outlier")
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+txt = f"With outlier:\nPearson r = {r_p:.4f}\nSpearman rho = {r_s:.4f}\nKendall tau = {r_k:.4f}"
+ax1.text(44, 16, txt, fontsize=8.3, color=NAVY, fontweight="bold",
+         bbox=dict(boxstyle="round,pad=0.4", facecolor="#F4F6FA", edgecolor=SLATE))
+ax1.set_title("Pearson vs. Rank Correlations Under an Outlier", fontsize=10.3, fontweight="bold", color=NAVY)
+ax1.set_xlabel("$X$")
+ax1.set_ylabel("$Y$")
+ax1.grid(alpha=0.25)
+ax1.legend(loc="upper left", fontsize=7.6, frameon=True)
+
+# --- Panel 2: CS1A Apr 2025 Q1 Median Sensitivity to Missing x ---
+xs = np.arange(0, 10)
+meds = [np.median(np.repeat([0,1,2,3,4], [6,13,11,6,k])) for k in xs]
+means = [np.mean(np.repeat([0,1,2,3,4], [6,13,11,6,k])) for k in xs]
+ax2.step(xs, meds, where="mid", color=CRIMSON, lw=2.5, marker="o", label="Sample Median")
+ax2.plot(xs, means, color=TEAL, lw=2.2, ls="--", marker="s", markersize=5, label="Sample Mean")
+ax2.axvline(3, color=GOLD, ls=":", lw=1.8, label=r"Solved $x = 3$ ($\bar{x} = 1.667$)")
+ax2.set_title("CS1A Apr 2025 Q1: Why Median Depends on Small $x$", fontsize=10.3, fontweight="bold", color=NAVY)
+ax2.set_xlabel("Corrupted Frequency $x$ (4-car households)")
+ax2.set_ylabel("Cars per Household")
+ax2.set_xticks(xs)
+ax2.set_ylim(0.8, 2.3)
+ax2.grid(alpha=0.25)
+ax2.legend(loc="lower right", fontsize=8.0, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Python Verification Lab & R Paper B Equivalents
+
+```r
+# R Paper B (CS1B) Equivalent Commands
+cor(x, y, method = "pearson")      # Pearson r
+cor(x, y, method = "spearman")     # Spearman rho
+cor(x, y, method = "kendall")      # Kendall tau
+cor.test(x, y, method = "pearson") # Exact t-test & Fisher z CI
+pca <- prcomp(df, scale. = TRUE); summary(pca); screeplot(pca, type = "l")
+```
+
+```{python}
+import numpy as np
+from scipy.stats import pearsonr, spearmanr, kendalltau
+
+# 1. CS1A Apr 2025 Q1 verification
+for x_cand in [0, 1, 2, 3, 4]:
+    s = np.repeat([0, 1, 2, 3, 4], [6, 13, 11, 6, x_cand])
+    print(f"x = {x_cand} -> n = {len(s)}, mean = {s.mean():.4f}, median = {np.median(s):.1f}")
+
+# 2. Correlation comparison
+x = np.array([10, 15, 20, 25, 30, 35, 40, 80], dtype=float)
+y = np.array([12, 18, 22, 29, 31, 38, 44, 50], dtype=float)
+print(f"\nPearson r = {pearsonr(x,y)[0]:.4f} | Spearman rho = {spearmanr(x,y)[0]:.4f} | Kendall tau = {kendalltau(x,y)[0]:.4f}")
 ```

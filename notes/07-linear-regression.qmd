@@ -1,55 +1,162 @@
-# Simple & Multiple Linear Regression {#sec-07-linear-regression}
+# Simple & Multiple Linear Regression {#sec-linear-regression}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus 4.1]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L07_Linear_Regression.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** 4.1 (Part of Regression Theory, 30%) · **2019 CS1 CMP:** Ch. 11 & Ch. 11b · **Slides:** [L07 PDF](slides-pdf/L07_Linear_Regression.pdf)
 :::
+
+Regression theory and Generalised Linear Models together carry **30%** of ASSA Subject A111 — the single largest weighting in the exam. This chapter derives **Ordinary Least Squares (OLS)** from first principles, builds the **ANOVA variance decomposition**, distinguishes **mean-response confidence intervals from individual prediction intervals**, and covers **multiple linear regression, model selection, and residual diagnostics** [@assa2027a111; @acted2019cs1].
+
+---
+
+## 7.1 Simple Linear Regression & OLS Derivation
+
+Model: $Y_i = \alpha + \beta x_i + \varepsilon_i$ ($i = 1, \dots, n$), where $\varepsilon_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2)$ (linearity, independence, **homoscedasticity** constant variance $\sigma^2$, and Normality of errors).
 
 ::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+## Theorem 7.1 (Derivation of OLS Estimators $\hat{\alpha}, \hat{\beta}$ — Syllabus 4.1.3)
+Minimising the residual sum of squares $Q(\alpha, \beta) = \sum_{i=1}^n (y_i - \alpha - \beta x_i)^2$ yields:
+$$\hat{\beta} = \frac{S_{xy}}{S_{xx}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2}, \qquad \hat{\alpha} = \bar{y} - \hat{\beta}\bar{x}.$$
 :::
 
-## 2027 Syllabus Objectives Checklist
+**Proof:** Set partial derivatives to zero:
+1. $\dfrac{\partial Q}{\partial \alpha} = -2\sum (y_i - \hat{\alpha} - \hat{\beta} x_i) = 0 \implies \hat{\alpha} = \bar{y} - \hat{\beta}\bar{x}$ (the fitted line always passes through $(\bar{x}, \bar{y})$!).
+2. Substitute $\hat{\alpha}$ into $\dfrac{\partial Q}{\partial \beta} = -2\sum x_i\big[(y_i - \bar{y}) - \hat{\beta}(x_i - \bar{x})\big] = 0$. Since $\sum \bar{x}(y_i - \bar{y}) = 0$ and $\sum \bar{x}(x_i - \bar{x}) = 0$:
+   $$\sum (x_i - \bar{x})(y_i - \bar{y}) = \hat{\beta}\sum (x_i - \bar{x})^2 \implies \hat{\beta} = \frac{S_{xy}}{S_{xx}}. \quad \square$$
+*(Under Gaussian errors $\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$, OLS and MLE give the exact same $\hat{\alpha}$ and $\hat{\beta}$!)*
 
-- [ ] **4.1.1–4.1.2 Response/explanatory variables; simple and multiple linear regression models.**
-- [ ] **4.1.3 Derivation of Ordinary Least Squares (OLS) intercept and slope estimators.**
-- [ ] **4.1.4 Inference on slope, R^2/adjusted R^2, mean & individual prediction intervals, residual diagnostics.**
-- [ ] **4.1.5 Model selection criteria (AIC, BIC, F-tests, stepwise selection).**
+### ANOVA Decomposition, $R^2$ & Inference on Slope $\beta$
 
-## Core Theory, Definitions & Proofs
+$$SS_{\text{Total}} = \underbrace{SS_{\text{Reg}}}_{\text{Explained}} + \underbrace{SS_{\text{Res}}}_{\text{Unexplained}}, \qquad S_{yy} = \frac{S_{xy}^2}{S_{xx}} + \sum_{i=1}^n (y_i - \hat{y}_i)^2.$$
 
-::: {#thm-07-linear-regression-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Simple & Multiple Linear Regression** here.
+- **Unbiased error variance estimate:** $\hat{\sigma}^2 = s_e^2 = \dfrac{SS_{\text{Res}}}{n - 2}$ (with $n - 2$ df for simple regression; $n - p - 1$ df for $p$ predictors!).
+- **Coefficient of Determination:** $R^2 = \dfrac{SS_{\text{Reg}}}{SS_{\text{Total}}} = r^2$ (for simple linear regression).
+- **Exact Sampling Distribution of $\hat{\beta}$:**
+  $$\hat{\beta} \sim \mathcal{N}\!\left(\beta,\; \frac{\sigma^2}{S_{xx}}\right) \implies T = \frac{\hat{\beta} - \beta_0}{s_e / \sqrt{S_{xx}}} \sim t_{n-2}.$$
+
+---
+
+## 7.2 Mean-Response CI vs. Individual Prediction Interval (Exam Classic!)
+
+At a new covariate value $x_0$, the point estimate is $\hat{y}_0 = \hat{\alpha} + \hat{\beta} x_0$. Always check whether the question asks for the **mean response** $\mathbb{E}[Y \mid x_0]$ or a **single future individual response** $Y_{\text{new}}$:
+
+1. **$100(1-\alpha)\%$ CI for Mean Response $\mathbb{E}[Y \mid x_0]$:**
+   $$\hat{y}_0 \pm t_{\alpha/2;\, n-2}\,s_e\sqrt{\frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}}.$$
+2. **$100(1-\alpha)\%$ Prediction Interval (PI) for a Single New Observation $Y_{\text{new}}$:**
+   $$\hat{y}_0 \pm t_{\alpha/2;\, n-2}\,s_e\sqrt{\mathbf{1} + \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{S_{xx}}}.$$
+
+::: {.callout-important}
+## Why the Individual Prediction Interval Is Strictly Wider
+The extra **`+ 1`** inside the square root accounts for the irreducible random noise $\varepsilon_{\text{new}} \sim \mathcal{N}(0, \sigma^2)$ of a single new observation on top of estimation uncertainty in $(\hat{\alpha}, \hat{\beta})$. Both intervals are **narrowest at $x_0 = \bar{x}$** and flare outward as $|x_0 - \bar{x}|$ increases — making **extrapolation** beyond the observed $x$-range hazardous!
 :::
 
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
-:::
+---
 
-## Visual Intuition & Diagrams
+## 7.3 Multiple Linear Regression, Model Selection & Diagnostics (2019 CS1 Ch. 11b)
 
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
+Model with $p$ explanatory variables: $Y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i$, or in matrix form $\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}$ with $\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1}\mathbf{X}^\top \mathbf{Y}$.
 
-## Worked Exam-Style Examples
+- **Why Raw $R^2$ Fails for Model Selection:** Adding *any* variable (even pure noise!) never decreases $R^2$. Instead use:
+  - **Adjusted $R^2$:** $R_{\text{adj}}^2 = 1 - \dfrac{SS_{\text{Res}}/(n - p - 1)}{SS_{\text{Total}}/(n - 1)}$ (penalises useless predictors),
+  - **Overall ANOVA $F$-test ($H_0: \beta_1 = \dots = \beta_p = 0$):** $F = \dfrac{SS_{\text{Reg}}/p}{SS_{\text{Res}}/(n - p - 1)} \sim F_{p,\, n-p-1}$,
+  - **Stepwise Selection / AIC:** $\text{AIC} = -2\ell + 2k$ (lower AIC = better parsimony/fit trade-off; `step(model)` in R).
+- **Residual Diagnostics (Check All 4 Assumptions!):**
+  1. **Residuals vs. Fitted plot:** Curved pattern $\implies$ non-linearity; funnel/megaphone shape $\implies$ **heteroscedasticity** (try $\ln Y$ transform or a GLM!).
+  2. **Normal Q-Q plot of standardised residuals:** S-curve or bent tails $\implies$ non-Normal errors.
+  3. **Multicollinearity:** Correlated predictors inflate $\operatorname{SE}(\hat{\beta}_j)$ (individual $t$-tests look non-significant even when overall $F$-test is huge!).
+  4. **Leverage & Cook's Distance:** Identifies high-leverage points distorting the regression hyperplane.
 
-::: {.exam-box}
-**Worked Example 7.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
-:::
+---
 
-## Recurring Questions, Examiner Traps & MCQ Patterns
+## 7.4 Worked Example & Visualising Confidence vs. Prediction Bands
 
-::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Simple & Multiple Linear Regression** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
-:::
+### Example 7.1 (Driver Age $x$ vs. Claim Severity $y$ in R thousands, $n = 10$)
 
-## Computational Lab (Python / R)
+For 10 motor policies with driver ages $x = \{22, 26, 30, 35, 40, 45, 50, 55, 60, 67\}$ and average claim costs $y = \{14.2, 13.0, 11.8, 10.9, 9.6, 8.9, 8.2, 7.8, 7.1, 6.5\}$:
+- $\hat{\beta} = \mathbf{-0.1687}$, $\hat{\alpha} = \mathbf{17.0533}$ (expected severity drops by R168.70 per year of driver age!), $R^2 = \mathbf{95.82\%}$, $s_e = \mathbf{0.5618}$.
+- Slope test: $\operatorname{SE}(\hat{\beta}) = 0.01246 \implies t_8 = \mathbf{-13.54}$ ($p < 0.0001$, highly significant).
+- At $x_0 = 35$ years ($\hat{y}_0 = \mathbf{11.1495}$):
+  - **95% CI for Mean Response:** $\mathbf{(10.6797,\; 11.6192)}$ (width $= 0.94$)
+  - **95% PI for Individual Claim:** $\mathbf{(9.7714,\; 12.5275)}$ (width $= 2.76$ — almost $3\times$ wider!)
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+```{python}
+#| label: fig-linear-regression
+#| fig-cap: "Left: OLS regression of motor claim severity on driver age ($R^2 = 95.8\\%$), highlighting the narrow 95% Mean Confidence Band vs. the much wider 95% Individual Prediction Band. Right: Residuals vs. Fitted diagnostic plot checking linearity and constant variance."
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import t as sp_t
+
+CRIMSON = "#C31330"
+NAVY    = "#2B3448"
+SLATE   = "#4E5A7A"
+TEAL    = "#1B7A78"
+GOLD    = "#C98A2B"
+
+x = np.array([22, 26, 30, 35, 40, 45, 50, 55, 60, 67], dtype=float)
+y = np.array([14.2, 13.0, 11.8, 10.9, 9.6, 8.9, 8.2, 7.8, 7.1, 6.5], dtype=float)
+n = len(x)
+xb, yb = x.mean(), y.mean()
+Sxx = np.sum((x - xb)**2)
+b_hat = np.sum((x - xb)*(y - yb)) / Sxx
+a_hat = yb - b_hat * xb
+yhat = a_hat + b_hat * x
+resid = y - yhat
+s_e = np.sqrt(np.sum(resid**2) / (n - 2))
+tcrit = sp_t.ppf(0.975, n - 2)
+
+xg = np.linspace(18, 70, 200)
+yg = a_hat + b_hat * xg
+ci_w = tcrit * s_e * np.sqrt(1/n + (xg - xb)**2 / Sxx)
+pi_w = tcrit * s_e * np.sqrt(1 + 1/n + (xg - xb)**2 / Sxx)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3))
+
+ax1.fill_between(xg, yg - pi_w, yg + pi_w, color=GOLD, alpha=0.18, label="95% Individual Prediction Band")
+ax1.fill_between(xg, yg - ci_w, yg + ci_w, color=TEAL, alpha=0.28, label="95% Mean Confidence Band")
+ax1.plot(xg, yg, color=NAVY, lw=2.4, label=rf"OLS: $\hat{{y}} = {a_hat:.2f} {b_hat:.3f}x$")
+ax1.scatter(x, y, color=CRIMSON, s=55, zorder=5, label="Observed data ($n=10$)")
+ax1.set_title("OLS Fit: Mean CI Band vs. Individual Prediction Band", fontsize=10.2, fontweight="bold", color=NAVY)
+ax1.set_xlabel("Driver Age $x$ (years)")
+ax1.set_ylabel("Claim Cost $y$ (R thousands)")
+ax1.grid(alpha=0.25)
+ax1.legend(loc="upper right", fontsize=7.6, frameon=True)
+
+ax2.scatter(yhat, resid, color=NAVY, s=60, zorder=5)
+ax2.axhline(0, color=CRIMSON, ls="--", lw=1.8)
+ax2.axhline(2*s_e, color=SLATE, ls=":", lw=1.2, label=r"$\pm 2 s_e$ guide")
+ax2.axhline(-2*s_e, color=SLATE, ls=":", lw=1.2)
+ax2.set_title("Diagnostic Check: Residuals vs. Fitted Values", fontsize=10.2, fontweight="bold", color=NAVY)
+ax2.set_xlabel(r"Fitted Value $\hat{y}_i$")
+ax2.set_ylabel(r"Residual $e_i = y_i - \hat{y}_i$")
+ax2.set_ylim(-1.6, 1.6)
+ax2.grid(alpha=0.25)
+ax2.legend(loc="upper right", fontsize=8.0, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Python Verification Lab & R Paper B Equivalents
+
+```r
+# R Paper B (CS1B) Equivalent Commands
+mod <- lm(y ~ x)
+summary(mod); anova(mod); plot(mod)
+predict(mod, newdata = data.frame(x = 35), interval = "confidence") # Mean CI
+predict(mod, newdata = data.frame(x = 35), interval = "prediction") # Individual PI
+```
+
+```{python}
+import numpy as np
+from scipy.stats import t as sp_t
+
+x = np.array([22, 26, 30, 35, 40, 45, 50, 55, 60, 67], dtype=float)
+y = np.array([14.2, 13.0, 11.8, 10.9, 9.6, 8.9, 8.2, 7.8, 7.1, 6.5], dtype=float)
+xb, yb = x.mean(), y.mean()
+Sxx, Syy, Sxy = np.sum((x-xb)**2), np.sum((y-yb)**2), np.sum((x-xb)*(y-yb))
+b = Sxy / Sxx; a = yb - b * xb
+SSE = np.sum((y - (a + b*x))**2); s_e = np.sqrt(SSE / 8)
+t95 = sp_t.ppf(0.975, 8); y35 = a + b*35
+se_m = s_e * np.sqrt(1/10 + (35-xb)**2/Sxx); se_p = s_e * np.sqrt(1 + 1/10 + (35-xb)**2/Sxx)
+print(f"OLS -> a = {a:.4f}, b = {b:.4f} | R^2 = {1 - SSE/Syy:.4%} | s_e = {s_e:.4f} | t_b = {b/(s_e/np.sqrt(Sxx)):.2f}")
+print(f"x=35-> yhat = {y35:.4f} | 95% Mean CI = ({y35-t95*se_m:.4f}, {y35+t95*se_m:.4f}) | 95% Pred PI = ({y35-t95*se_p:.4f}, {y35+t95*se_p:.4f})")
 ```

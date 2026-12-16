@@ -8,23 +8,47 @@
 \assatitleframe
   {PART V: BAYESIAN STATISTICS \& CREDIBILITY (15\%) \quad|\quad LECTURE 9 OF 10}
   {Bayesian Inference \& Credibility Theory}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 5.1 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Conjugate priors, 3 loss functions, Bayesian credibility $Z=n/(n+k)$ \& EBCT Models 1 and 2}
+  {ASSA A111 Syl 5.1 \quad|\quad 2019 CS1 CMP Ch. 13, 14 \& 15}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 5.1}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
-    \begin{itemize}
-        \item 5.1.1–5.1.3 Bayes' theorem, prior/posterior distributions, and conjugate prior families.
-        \item 5.1.4–5.1.5 Loss functions (quadratic, absolute, 0–1) for Bayes estimators; credible intervals.
-        \item 5.1.6–5.1.9 Credibility premium formula Z*Xbar + (1-Z)*mu, Bayesian credibility, and Empirical Bayes Credibility Theory (EBCT Models 1 \& 2).
-    \end{itemize}
-  \end{block}
+\begin{frame}[t]{Conjugate Priors \& Bayesian Loss Functions \hfill \sylref{Syl 5.1 · CS1A Apr 2025 Q2}}
+  \scriptsize
+  Posterior $f(\theta\mid\mathbf{x}) \propto f(\mathbf{x}\mid\theta)\,f(\theta)$:
+  \vspace{3pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Likelihood ($n$ obs)} & \textbf{Conjugate Prior} & \textbf{Posterior $\theta\mid\mathbf{x}$} & \textbf{Credibility Mean $Z\bar{x} + (1-Z)\mu_0$} \\
+    \midrule
+    $\mathrm{Poisson}(\theta)$ ($\sum x_i=S$) & $\mathrm{Gamma}(\alpha,\beta)$ & $\mathrm{Gamma}(\alpha+S,\; \beta+n)$ & $Z = n/(n+\beta)$ \\
+    $\mathrm{Binomial}(m,\theta)$ ($k$ succ.) & $\mathrm{Beta}(\alpha,\beta)$ & $\mathrm{Beta}(\alpha+k,\; \beta+m-k)$ & $Z = m/(m+\alpha+\beta)$ \\
+    $\mathrm{Geom}(\theta)$ Type 1 ($x_i\ge 1$) & $\mathrm{Beta}(\alpha,\beta)$ & $\mathrm{Beta}(\alpha+n,\; \beta+\sum x_i - n)$ & Mean $= (\alpha+n)/(\alpha+\beta+\sum x_i)$ \\
+    $\mathcal{N}(\theta,\sigma^2)$ ($\sigma^2$ known) & $\mathcal{N}(\mu_0,\sigma_0^2)$ & $\mathcal{N}(\mu_{\mathrm{post}},\sigma_{\mathrm{post}}^2)$ & $Z = n/(n + \sigma^2/\sigma_0^2)$ \\
+    \bottomrule
+  \end{tabular}}
   \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \begin{block}{Loss Functions $\to$ Optimal Bayes Estimator}
+    \textbf{Quadratic} $(\hat{\theta}-\theta)^2 \to$ \textbf{Posterior Mean}; \quad \textbf{Absolute} $|\hat{\theta}-\theta| \to$ \textbf{Posterior Median}; \quad \textbf{All-or-Nothing} $\to$ \textbf{Posterior Mode}.
+  \end{block}
+  \begin{exampleblock}{CS1A April 2025 Q2 (Beta--Geometric)}
+    Prior $\mathrm{Beta}(5,7)$, $X\sim\mathrm{Geom}(p)$ Type 1, $n=20, \bar{x}=26$ ($\sum x_i=520$):\\
+    $L(p)\propto p^{20}(1-p)^{500} \implies$ Posterior $\mathbf{\mathrm{Beta}(25,\; 507)}$, Mean $= 25/532 = \mathbf{0.046992}$, Mode $= 24/530 = \mathbf{0.045283}$.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Empirical Bayes Credibility Theory (EBCT Models 1 \& 2) \hfill \sylref{CS1 Ch. 14--15}}
+  \footnotesize
+  \begin{block}{EBCT Model 1 ($N$ Risks, $n$ Years Each --- Non-Parametric)}
+    $$\hat{m} = \bar{X}, \qquad \hat{s}^2 = \frac{1}{N(n-1)}\sum_{i=1}^N\sum_{j=1}^n(X_{ij}-\bar{X}_i)^2, \qquad \hat{v} = \frac{1}{N-1}\sum_{i=1}^N(\bar{X}_i-\bar{X})^2 - \frac{\hat{s}^2}{n},$$
+    $$Z = \frac{n}{n + \hat{s}^2/\hat{v}} \quad (\text{set } Z=0 \text{ if } \hat{v}\le 0), \qquad \text{Premium}_i = Z\bar{X}_i + (1-Z)\hat{m}.$$
+  \end{block}
+  \begin{block}{EBCT Model 2 (Varying Volumes $P_{ij}$)}
+    Weights each cell by exposure $P_{ij}$ with $X_{ij}=Y_{ij}/P_{ij}$, giving risk-specific credibility $Z_i = \dfrac{P_i}{P_i + \hat{s}^2/\hat{v}}$.
+  \end{block}
+  \begin{exampleblock}{EBCT Model 1 Worked Example (3 Risks $\times$ 4 Years)}
+    $\bar{X}_i=(13, 21, 31) \implies \hat{m}=\mathbf{21.6667},\; \hat{s}^2=\mathbf{5.5556},\; \hat{v}=\mathbf{79.9444} \implies Z=\mathbf{0.9829}$.\\
+    Credibility premiums: Risk 1 $= \mathbf{13.148}$, Risk 2 $= \mathbf{21.011}$, Risk 3 $= \mathbf{30.841}$.
   \end{exampleblock}
 \end{frame}
 

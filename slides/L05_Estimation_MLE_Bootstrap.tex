@@ -8,25 +8,46 @@
 \assatitleframe
   {PART III: STATISTICAL INFERENCE (25\%) \quad|\quad LECTURE 5 OF 10}
   {Point Estimation, MLE \& Bootstrap}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 3.1 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {MoM, MLE \& invariance, MSE decomposition, Fisher Information, Cram\'er--Rao Lower Bound \& Bootstrap}
+  {ASSA A111 Syl 3.1 \quad|\quad 2019 CS1 CMP Ch. 7}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 3.1}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{MoM, MLE, MSE \& The Cram\'er--Rao Lower Bound \hfill \sylref{Syl 3.1 · CS1 Ch. 7}}
+  \footnotesize
+  \begin{block}{Core Definitions (CS1A Sept 2025 Q2 \& CS1B Sept 2025 Q4)}
     \begin{itemize}
-        \item 3.1.1 Method of Moments (MoM) estimation.
-        \item 3.1.2 Maximum Likelihood Estimation (MLE) and score equations.
-        \item 3.1.3–3.1.4 Efficiency, bias, consistency, and Mean Squared Error (MSE = Var + Bias\^{}2).
-        \item 3.1.5 Asymptotic normality of MLEs and Fisher Information.
-        \item 3.1.6 Non-parametric and parametric bootstrap estimation.
+      \item \textbf{MLE $\hat{\theta}$:} Maximises $\ell(\theta) = \sum \ln f(x_i;\theta)$; satisfies \textbf{invariance} ($\widehat{g(\theta)} = g(\hat{\theta})$).
+      \item \textbf{MSE Decomposition:} $\operatorname{MSE}(\hat{\theta}) = \operatorname{Var}(\hat{\theta}) + [\operatorname{Bias}(\hat{\theta})]^2$.
+      \item \textbf{Fisher Information \& CRLB:} $I_n(\theta) = -\mathbb{E}[\ell''(\theta)] \implies \operatorname{Var}(\tilde{\theta}) \ge 1/I_n(\theta)$ for all unbiased $\tilde{\theta}$.
+      \item \textbf{Asymptotic MLE Normality:} $\hat{\theta} \approx \mathcal{N}\big(\theta,\, 1/I_n(\theta)\big)$ as $n\to\infty$.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{MLE $\hat{\theta}$} & \textbf{Unbiased?} & \textbf{$I_n(\theta)$} & \textbf{CRLB $= 1/I_n(\theta)$} \\
+    \midrule
+    $\mathrm{Poisson}(\theta)$ & $\bar{X}$ & Yes & $n/\theta$ & $\theta/n$ \\
+    $\mathrm{Exp}(\lambda)$ & $1/\bar{X}$ & No & $n/\lambda^2$ & $\lambda^2/n$ \\
+    $\mathcal{N}(\mu,\sigma^2)$ ($\mu$ / $\sigma^2$) & $\bar{X}$ / $\frac{1}{n}\sum(X_i-\bar{X})^2$ & Yes / No & $n/\sigma^2$ / $n/(2\sigma^4)$ & $\sigma^2/n$ / $2\sigma^4/n$ \\
+    $\mathrm{Weibull}(k\text{ known},\lambda)$ & $n/\sum X_i^k$ & No & $n/\lambda^2$ & $\lambda^2/n$ \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}[t]{Bootstrap Resampling \& Worked Poisson MLE \hfill \sylref{CS1A Apr 25 Q6 · R Paper B}}
+  \footnotesize
+  \begin{block}{Non-Parametric vs. Parametric Bootstrap}
+    \begin{itemize}
+      \item \textbf{Non-parametric:} Draw $B$ resamples of size $n$ \emph{with replacement} from $\{x_1,\dots,x_n\}$ (\texttt{sample(x, length(x), replace=TRUE)}).
+      \item \textbf{Parametric:} Simulate $B$ samples from fitted $f(x;\hat{\theta})$.
+      \item $\widehat{\mathrm{SE}}_{\mathrm{boot}} = \mathrm{sd}(\hat{\theta}^*)$, $\widehat{\mathrm{Bias}}_{\mathrm{boot}} = \bar{\theta}^* - \hat{\theta}$; 95\% percentile CI $= [q_{0.025}(\hat{\theta}^*), q_{0.975}(\hat{\theta}^*)]$.
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Worked Example (CS1A April 2025 Q6 Style --- Poisson MLE)}
+    $n = 10$ regions with $\sum y_i = 18 \implies \hat{\theta} = \bar{y} = \mathbf{1.80}$, $\widehat{\mathrm{SE}}(\hat{\theta}) = \sqrt{1.80/10} = \mathbf{0.4243}$.\\
+    Asymptotic 95\% CI: $1.80 \pm 1.96(0.4243) = \mathbf{(0.9684,\; 2.6316)}$.
   \end{exampleblock}
 \end{frame}
 

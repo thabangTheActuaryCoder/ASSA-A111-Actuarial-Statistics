@@ -8,24 +8,38 @@
 \assatitleframe
   {PART II: RANDOM VARIABLES \& DISTRIBUTIONS (20\%) \quad|\quad LECTURE 4 OF 10}
   {Central Limit Theorem \& Sampling Distributions}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 2.5 – 2.6 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Lindeberg--L\'evy CLT, continuity corrections \& exact Normal sampling distributions ($\chi^2, t, F$)}
+  {ASSA A111 Syl 2.5--2.6 \quad|\quad 2019 CS1 CMP Ch. 5 \& Ch. 6}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 2.5 – 2.6}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
-    \begin{itemize}
-        \item 2.5.1–2.5.2 Central Limit Theorem (CLT) for i.i.d. sequences and simulation checks.
-        \item 2.6.1–2.6.3 Random samples, statistics, mean/variance of sample mean and sample variance.
-        \item 2.6.4–2.6.6 Normal, chi-square, t, and F sampling distributions for normal samples.
-    \end{itemize}
+\begin{frame}[t]{Central Limit Theorem \& Continuity Corrections \hfill \sylref{Syl 2.5 · CS1 Ch. 5}}
+  \footnotesize
+  \begin{block}{Theorem 4.1 (CLT for i.i.d. $X_1,\dots,X_n$ with mean $\mu$, variance $\sigma^2 < \infty$)}
+    $$\frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \quad (n \to \infty).$$
+    \textbf{Continuity corrections (discrete $Y \to Y^*$):} $P(Y \le k) \approx P(Y^* \le k+0.5)$; $P(Y \ge k) \approx P(Y^* \ge k-0.5)$.
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
+  \begin{exampleblock}{Skewness Caveat ($n=100$ claims $X_i\sim\mathrm{Exp}(0.002)$, mean R500, SD R500)}
+    CLT gives $P(S_{100}>58\,000) \approx 1 - \Phi(1.60) = \mathbf{5.48\%}$ vs. exact $\mathrm{Gamma}(100,0.002)$ probability $\mathbf{6.00\%}$ (right-tail skewness persists!).
   \end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Exact Sampling Distributions Under Normality \hfill \sylref{Syl 2.6 · CS1A Sep 2025 Q4}}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Statistic ($X_i \stackrel{\text{iid}}{\sim}\mathcal{N}(\mu,\sigma^2)$)} & \textbf{Exact Distribution} & \textbf{Key Property / Use} \\
+    \midrule
+    $Z = (\bar{X}-\mu)/(\sigma/\sqrt{n})$ & $\mathcal{N}(0,1)$ & Exact for all $n$ when $\sigma$ known \\
+    $(n-1)S^2/\sigma^2$ & $\chi^2_{n-1}$ & $\bar{X} \perp S^2$ (unique to Normal!) \\
+    $T = (\bar{X}-\mu)/(S/\sqrt{n})$ & $t_{n-1}$ & Heavier tails than $\mathcal{N}(0,1)$; $\sigma$ unknown \\
+    $F = (S_1^2/\sigma_1^2)/(S_2^2/\sigma_2^2)$ & $F_{n_1-1,\,n_2-1}$ & Two-portfolio variance ratio test \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+  \begin{alertblock}{$F$-Distribution Reciprocal Trap}
+    Orange Book tabulates upper tails only! Either put the \textbf{larger} $S^2$ in the numerator, or use $F_{1-\alpha;\,\nu_1,\nu_2} = 1 / F_{\alpha;\,\nu_2,\nu_1}$ (swap $\nu_1,\nu_2$!). Example: $S_1^2=36\,(n_1=16), S_2^2=16\,(n_2=11) \implies F=\mathbf{2.25} < F_{0.95}(15,10)=\mathbf{2.8450}$ ($p=\mathbf{0.1984}$).
+  \end{alertblock}
 \end{frame}
 
 \end{document}

@@ -8,24 +8,49 @@
 \assatitleframe
   {PART VI: PAST-PAPER \& EXAM MASTERY \quad|\quad LECTURE 10 OF 10}
   {Past-Paper Patterns, MCQ Traps \& Paper B (R Lab)}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives All (CS1A + CS1B) (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {2019 CS1 CMP Crosswalk, 2025 CS1A/B Diagnostics, 8 Universal MCQ Traps \& R Command Reference}
+  {ASSA Subject A111 --- Complete Synthesis (Paper A / CS1A + Paper B / CS1B)}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl All (CS1A + CS1B)}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
-    \begin{itemize}
-        \item Paper A (CS1A) recurring derivations and Examiner's Report pitfalls.
-        \item Paper B (CS1B) R coding templates: distributions, GLM fitting, bootstrap, EBCT.
-        \item Zero-partial-credit conceptual \& MCQ distractor patterns.
-    \end{itemize}
-  \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
-  \end{exampleblock}
+\begin{frame}[t]{Eight Universal ASSA A111 / CS1A MCQ \& Directional Traps}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}clll@{}}
+    \toprule
+    \textbf{\#} & \textbf{Trap Pattern} & \textbf{Classic Mistake} & \textbf{Instant Elimination Rule} \\
+    \midrule
+    1 & \textbf{Geom/NegBin Type 1 vs 2} & Mixing $1/p$ vs $(1-p)/p$ & $x\ge 1 \implies$ Type 1 ($\mathbb{E}=1/p$); R \texttt{dgeom} uses Type 2! \\
+    2 & \textbf{Normal SD vs Variance} & Passing $\sigma^2$ into \texttt{pnorm} & 3rd arg of \texttt{d/p/qnorm} is ALWAYS $\sigma$, never $\sigma^2$ \\
+    3 & \textbf{Indep. vs $\mathrm{Cov}=0$} & $\mathrm{Cov}=0 \implies$ indep. & Non-rectangular support ($0<x<y<1$) $\implies$ NEVER indep. \\
+    4 & \textbf{Paired vs 2-Sample $t$} & 2-sample $t$ on before/after & Same subjects twice $\implies$ paired $t$ on $d_i$ ($df=n-1$!) \\
+    5 & \textbf{$\chi^2$ Degrees of Freedom} & Forgetting $-m$ in GoF & GoF: $k-1-m$ (after pooling $E_i<5$); Table: $(r-1)(c-1)$ \\
+    6 & \textbf{Mean CI vs Pred PI} & Omitting $+1$ for new $Y$ & Individual PI ALWAYS has $+1$ under $\sqrt{\cdot}$ (wider!) \\
+    7 & \textbf{GLM Factor df \& Link} & Counting $L$ instead of $L-1$ & Gamma canonical link is $-1/\mu$ (NOT log!); factor $= L-1$ \\
+    8 & \textbf{Bayes Loss \& $Z$} & Mixing median vs mean & Quad$\to$Mean, Abs$\to$Median, 0--1$\to$Mode; $Z=n/(n+s^2/v)$ \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}[t]{ASSA A111 Paper B (CS1B) Essential R Command Reference}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Paper B Task} & \textbf{Exact R Syntax} & \textbf{Must-Watch Paper B Trap} \\
+    \midrule
+    Load \& Seed & \texttt{load("f.RData"); ls(); set.seed(1234)} & Call \texttt{set.seed()} right before random draw \\
+    Density Hist + PDF & \texttt{hist(x, freq=FALSE); curve(dgamma(x,6,0.5), add=TRUE)} & Must set \texttt{freq=FALSE} (or \texttt{prob=TRUE}) \\
+    PCA & \texttt{pca <- prcomp(df, scale.=TRUE); summary(pca)} & Use \texttt{scale.=TRUE} when units differ \\
+    $t$-tests \& $\chi^2$ & \texttt{t.test(y, x, paired=TRUE)}; \texttt{chisq.test(M, correct=FALSE)} & \texttt{correct=FALSE} matches hand $2\times 2$ $\chi^2$ \\
+    Linear Regression & \texttt{m <- lm(y\textasciitilde x); predict(m, new, interval="prediction")} & \texttt{"confidence"} vs \texttt{"prediction"} \\
+    GLMs \& LRT & \texttt{glm(y\textasciitilde f1*f2, family=poisson, offset=log(E)); anova(g1,g2,test="Chisq")} & Use \texttt{test="F"} for Gamma/Normal; \texttt{factor()} codes \\
+    Numerical MLE & \texttt{nlm(function(p) -sum(ll(p)), p=init, hessian=TRUE)} & Minimise \textbf{negative} log-lik; $\widehat{\mathrm{Var}}=\texttt{solve(hessian)}$ \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{6pt}
+  \begin{center}
+    \textit{``All models are wrong, but some are useful.'' --- George E. P. Box}
+  \end{center}
 \end{frame}
 
 \end{document}

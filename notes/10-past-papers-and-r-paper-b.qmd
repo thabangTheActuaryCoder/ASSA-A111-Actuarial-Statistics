@@ -1,54 +1,199 @@
-# Past-Paper Patterns, MCQ Traps & Paper B (R Lab) {#sec-10-past-papers-and-r-paper-b}
+# Past-Paper Patterns, MCQ Traps & Paper B (R Lab) {#sec-a111-past-papers}
 
 ::: {.chapter-meta}
-[ASSA A111 Syllabus All (CS1A + CS1B)]{.assa-pill}
-[CS1 / CT3]{.assa-pill .assa-pill-slate}
-[[Lecture Slides (PDF)](slides-pdf/L10_Past_Papers_Paper_B.pdf)]{.assa-pill .assa-pill-slate}
+**2027 ASSA Syllabus:** Complete Exam Synthesis (Paper A / CS1A + Paper B / CS1B) · **2019 CS1 CMP (Ch. 1–15) & CS1 R Summary Sheets** · **Slides:** [L10 PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf)
 :::
 
-::: {.callout-note}
-## Chapter Status: Ready for Content
-This chapter is scaffolded directly from the **2027 ASSA Subject A111 (Actuarial Statistics) Syllabus** [@assa2027a111]. Add your derivations, worked examples, past-paper notes, and R/Python labs below.
+In **ASSA Subject A111**, you sit **Paper A (CS1A, 3h 20m)** and **Paper B (CS1B, 1h 50m R-based data analysis)** in the same sitting, and your weighted average must clear the pass mark. Crucially, modern **A111 / CS1A papers embed multiple-choice questions directly inside multi-part questions**, where a single sign error or parameterisation slip cascades into subsequent parts [@assa2027a111; @acted2019cs1; @ifoa_cs1_exams].
+
+---
+
+## 10.1 Complete 2019 ActEd CS1 CMP $\leftrightarrow$ 2027 ASSA A111 Crosswalk
+
+| 2019 CS1 CMP Chapters | 2027 ASSA A111 Syllabus | A111 Book Chapter | High-Yield Exam Focus |
+| :--- | :--- | :---: | :--- |
+| Ch. 10 (Data Analysis) | 1.1 – 1.2 (10%) | **Ch. 1** | Corrupted frequency tables, Pearson/Spearman/Kendall, PCA, reproducibility |
+| Ch. 1 (Probability Distributions) | 2.1 (part of 20%) | **Ch. 2** | Orange Book parameterisations, Poisson–Exp–Gamma duality, inverse-transform |
+| Ch. 2 (GFs), Ch. 3 (Joint), Ch. 4 (Cond. Exp.) | 2.2 – 2.4 (part of 20%) | **Ch. 3** | Conditional PMF/PDF, Tower Property, Eve's Law, CGF central moments |
+| Ch. 5 (CLT), Ch. 6 (Sampling) | 2.5 – 2.6 (part of 20%) | **Ch. 4** | CLT + continuity correction, $\chi^2_{n-1}$, $t_{n-1}$, $F_{n_1-1, n_2-1}$ reciprocal |
+| Ch. 7 (Point Estimation) | 3.1 (part of 25%) | **Ch. 5** | MoM, MLE + invariance, MSE = Var + Bias$^2$, Fisher info, CRLB, Bootstrap |
+| Ch. 8 (CIs), Ch. 9 (Hypothesis Testing) | 3.2 – 3.3 (part of 25%) | **Ch. 6** | Paired vs. two-sample $t$, Power, $\chi^2$ GoF ($\nu=k-1-m$) & contingency |
+| Ch. 11 & 11b (Linear & Multiple Regression) | 4.1 (part of 30%) | **Ch. 7** | OLS proof, ANOVA, $R^2_{\text{adj}}$, Mean CI vs. **Prediction PI**, residuals |
+| Ch. 12 (Generalised Linear Models) | 4.2 (part of 30%) | **Ch. 8** | Exponential family (5 dists), canonical links, Analysis of Deviance LRT, offsets |
+| Ch. 13 (Bayes), Ch. 14 (Cred.), Ch. 15 (EBCT) | 5.1 (15%) | **Ch. 9** | Conjugate posteriors, 3 loss functions, $Z=n/(n+k)$, EBCT Models 1 & 2 |
+| Assignments X1–X4 & R Summary Sheets | All (CS1A + CS1B) | **Ch. 10** | 2025 CS1A/B breakdown, R Paper B reference, 8 MCQ traps, 10 drills |
+
+---
+
+## 10.2 Real 2025 CS1A / CS1B (A111) Past-Paper Diagnostics
+
+| Sitting | Highlighted Exam Questions & Tested Skills | Mapped Chapter |
+| :--- | :--- | :---: |
+| **CS1A April 2025** | Q1 Corrupted frequency table MCQ + median robustness; Q2 **Beta(5,7)–Geometric posterior**; Q3 Mixture of Exponentials PDF; Q4 $\text{Gamma}(2,1)$ MGF MCQ & CDF; Q6 Poisson MLE; Q7 Vehicle speed $t$-CI ($n=64$); Q8 **Paired $t$-test** (summer school); Q9 Cross-sectional label MCQ & 4-region $\chi^2$ contingency test | Ch. 1, 9, 2, 5, 6 |
+| **CS1A Sept 2025** | Q1 **Joint PMF $\to$ Conditional Poisson MCQ $\to$ Tower Property**; Q2 Sample mean unbiasedness, variance & MSE; Q3 CGF from MGF; Q4 Two-portfolio variance ratio ($F$-test); Q8 Geometric defects + Bayes scanner error MCQ; **Q9 5-Model Critical Illness GLM Analysis of Deviance** | Ch. 3, 5, 4, 2, 8 |
+| **CS1B Sept 2025 (R)** | Q1 `set.seed(1234)`, `rgamma(200, 6, 0.5)`, `hist(..., freq=FALSE)` + `curve(dgamma(...), add=TRUE)`, **inverse-transform Poisson loop fill-in-the-blanks**; Q2 Claim settlement delay GLM/regression (`load(".RData")`); Q3 One-sample `t.test` ($\mu \le 15,000$); Q4 Weibull MLE (`nlm`/`optim`), CRLB & asymptotic 95% CI | Ch. 2, 8, 6, 5 |
+
+---
+
+## 10.3 Complete ASSA A111 Paper B (CS1B) R Command Reference
+
+Master these exact R commands from the **CS1 R Summary Sheets** — remember to copy BOTH your R code and key R output/charts into your Paper B answer script!
+
+| Task | Exact R Syntax | Critical Paper B Trap |
+| :--- | :--- | :--- |
+| **Load & Inspect Data** | `load("file.RData"); ls(); str(df); summary(df)` | Always check variable names with `ls()` and `names(df)` first! |
+| **Reproducible Seed** | `set.seed(1234)` | Put `set.seed()` **immediately before** the random draw call, as requested |
+| **Distributions (`d/p/q/r`)** | `dnorm(x, mean, sd)`, `pgamma(x, shape, rate)`, `qchisq(0.95, df)`, `rpois(n, lambda)` | `dnorm` takes **SD** (not $\sigma^2$!); `dgamma` takes **rate** if named; `dgeom`/`dnbinom` count **failures** (Type 2)! |
+| **Density Histogram + PDF** | `hist(x, freq = FALSE); curve(dgamma(x, 6, 0.5), add = TRUE, col = "red")` | **MUST** set `freq = FALSE` (or `prob = TRUE`), otherwise the PDF is invisible at the bottom! |
+| **Correlations & PCA** | `cor.test(x, y, method = "spearman")`; `prcomp(df, scale. = TRUE)` | Always set `scale. = TRUE` in `prcomp()` when variables have different units |
+| **Hypothesis Tests & CIs** | `t.test(x, mu = 15000, alternative = "greater")`; `t.test(y, x, paired = TRUE)`; `var.test(x1, x2)`; `chisq.test(M, correct = FALSE)` | Default `chisq.test` applies Yates' correction on $2\times 2$ tables (`correct = FALSE` to match hand calculation!) |
+| **Linear Regression** | `m <- lm(y ~ x1 + x2, data = df); summary(m); anova(m); predict(m, newdata, interval = "prediction")` | `"confidence"` = mean response CI; `"prediction"` = wider individual PI! |
+| **GLMs & Deviance Tests** | `g <- glm(y ~ f1 * f2, family = poisson(link = "log"), offset = log(E), data = df); anova(g1, g2, test = "Chisq")` | Use `test = "Chisq"` for Poisson/Binomial ($\phi=1$); use `test = "F"` for Gamma/Normal (unknown $\phi$); make categoricals `factor(x)`! |
+| **Numerical MLE** | `nlm(function(p) -sum(log_lik(p)), p = start, hessian = TRUE)` | Always **minimise the NEGATIVE log-likelihood**! Asymptotic $\widehat{\operatorname{Var}} = \text{solve}(\text{hessian})$ |
+
+---
+
+## 10.4 Eight Universal ASSA A111 / CS1A MCQ & Directional Traps
+
+| # | Pattern Name | The Examiner's Favourite Trap | Instant Elimination Rule |
+| :---: | :--- | :--- | :--- |
+| **1** | **Geometric / NegBin Type 1 vs. Type 2** | Mixing up mean $1/p$ (trials, $x\ge 1$) with $(1-p)/p$ (failures, $x\ge 0$), or forgetting R uses Type 2 | Check the stated support first: $x=1,2,\dots \implies$ Type 1 ($\mathbb{E}=1/p$); $x=0,1,\dots \implies$ Type 2 ($\mathbb{E}=(1-p)/p$). |
+| **2** | **Normal Variance vs. SD in R & Formulas** | Plugging $\sigma^2$ instead of $\sigma$ into `pnorm()`, `qnorm()`, or $z = (\bar{x}-\mu)/(\sigma/\sqrt{n})$ | In `dnorm/pnorm/qnorm(x, mu, sd)`, the 3rd argument is ALWAYS **$\sigma$**, never $\sigma^2$! |
+| **3** | **Independence vs. Zero Covariance** | Concluding $\operatorname{Cov}(X,Y)=0 \implies$ independent, or ignoring triangular support $0 < x < y < 1$ | $\text{Independent} \implies \operatorname{Cov}=0$ (converse FALSE!); non-rectangular support $\implies$ **NEVER independent**. |
+| **4** | **Paired vs. Independent Two-Sample $t$** | Using a 2-sample $t$-test ($df = 2n-2$) on before/after data from the *same* subjects | Same subjects twice $\implies$ **paired $t$-test** on $d_i = y_i - x_i$ with **$df = n - 1$**! |
+| **5** | **$\chi^2$ Degrees of Freedom Slip** | Forgetting to subtract $m$ estimated parameters in GoF, or using $rc - 1$ instead of $(r-1)(c-1)$ | GoF: $\nu = k - 1 - m$ (after pooling $E_i < 5$); Contingency table: $\nu = (r-1)(c-1)$. |
+| **6** | **Regression Mean CI vs. Individual PI** | Dropping the `+ 1` under the square root when asked for a *single new observation* | Individual prediction interval ALWAYS includes **`+ 1`** under the radical and is strictly wider! |
+| **7** | **GLM Factor df & Canonical Links** | Counting $L$ parameters instead of $L-1$ for an $L$-level factor, or confusing Gamma's canonical link (`-1/mu`) with popular log link | $L$-level factor $= L - 1$ params; interaction $A:B = (L_A-1)(L_B-1)$; Gamma canonical link is **reciprocal**, NOT log! |
+| **8** | **Bayesian Loss Function & Credibility $Z$** | Confusing posterior median (absolute loss) with posterior mean (quadratic loss), or flipping $k = s^2/v$ | Quad $\to$ **Mean**, Abs $\to$ **Median**, 0–1 $\to$ **Mode**; $Z = n/(n + \text{within}/\text{between})$. |
+
+---
+
+## 10.5 Ten Interactive ASSA A111 MCQ & Directional Drills (With Distractor Autopsies)
+
+### Drill 1 — Corrupted Frequency Table (CS1A April 2025 Q1 Pattern)
+A sample has counts: `0` (6), `1` (13), `2` (11), `3` (6), `4` ($x$), with sample mean $1.667$ (3 d.p.). What is $x$?
+- **A.** $6$ · **B.** $5$ · **C.** $4$ · **D.** $3$
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 1
+**Correct Answer: D ($x = 3$).**
+- $(53 + 4x)/(36 + x) = 1.667 \implies 2.333x = 7.012 \implies x = 3$ (giving exact mean $65/39 = 1.6667$).
 :::
 
-## 2027 Syllabus Objectives Checklist
+### Drill 2 — Conditional Distribution & Tower Property (CS1A Sept 2025 Q1 Pattern)
+Joint PMF $p_{X,Y}(x, y) = \dfrac{e^{-y} y^x}{2^y x!}$ ($x \ge 0, y \ge 1$) with marginal $p_Y(y) = 2^{-y}$. What is $\mathbb{E}[X]$ and $\operatorname{Var}(X)$?
+- **A.** $\mathbb{E}[X] = 2,\; \operatorname{Var}(X) = 2$ · **B.** $\mathbb{E}[X] = 2,\; \operatorname{Var}(X) = 4$ · **C.** $\mathbb{E}[X] = 1,\; \operatorname{Var}(X) = 2$ · **D.** $\mathbb{E}[X] = 4,\; \operatorname{Var}(X) = 4$
 
-- [ ] **Paper A (CS1A) recurring derivations and Examiner's Report pitfalls.**
-- [ ] **Paper B (CS1B) R coding templates: distributions, GLM fitting, bootstrap, EBCT.**
-- [ ] **Zero-partial-credit conceptual & MCQ distractor patterns.**
-
-## Core Theory, Definitions & Proofs
-
-::: {#thm-10-past-papers-and-r-paper-b-placeholder}
-## Key Result (To Be Completed)
-Add the foundational theorem or formula for **Past-Paper Patterns, MCQ Traps & Paper B (R Lab)** here.
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 2
+**Correct Answer: B ($\mathbb{E}[X] = 2, \operatorname{Var}(X) = 4$).**
+- Dividing gives $p_{X|Y}(x|y) = e^{-y} y^x / x! \implies X \mid Y \sim \text{Poisson}(Y)$.
+- Since $Y \sim \text{Geom}(0.5)$ has $\mathbb{E}[Y]=2, \operatorname{Var}(Y)=2$, $\mathbb{E}[X]=2$ and by Eve's Law $\operatorname{Var}(X) = \mathbb{E}[Y] + \operatorname{Var}(Y) = 4$.
+- *Distractor autopsy:* **A** forgets the $\operatorname{Var}(\mathbb{E}[X|Y])$ term and treats $X$ as plain $\text{Poisson}(2)$!
 :::
 
-::: {.proof}
-Add step-by-step derivation or first-principles proof here.
+### Drill 3 — Gamma MGF Recognition (CS1A April 2025 Q4 Pattern)
+If $X$ has PDF $f(x) = x e^{-x}$ for $x > 0$, what is its MGF $M_X(t)$ for $t < 1$?
+- **A.** $(1 - t)^{-1}$ · **B.** $(1 - t)^{-2}$ · **C.** $(1 - t)^2$ · **D.** $(1 + t)^{-2}$
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 3
+**Correct Answer: B ($(1 - t)^{-2}$).**
+- $f(x) = x^{2-1}e^{-x}/\Gamma(2)$ is $\text{Gamma}(\alpha=2, \lambda=1)$, whose MGF is $(1 - t/\lambda)^{-\alpha} = (1 - t)^{-2}$.
+- *Distractor autopsy:* **A** is $\text{Exp}(1)$; **C** flips the exponent sign (gives negative mean $-2$!).
 :::
 
-## Visual Intuition & Diagrams
+### Drill 4 — Inverse-Transform Poisson Loop in R (CS1B Sept 2025 Q1 Pattern)
+In `k <- 1; u <- runif(1, 0, 1); while(ppois(k - 1, 5) < u) { k <- k + 1 }; x[j] <- E`, what must `E` be?
+- **A.** `k` · **B.** `k - 1` · **C.** `k + 1` · **D.** `u`
 
-*Insert cashflow number lines, distribution plots, phase diagrams, or lattice visualisations here.*
-
-## Worked Exam-Style Examples
-
-::: {.exam-box}
-**Worked Example 10.1 (Template).**
-Add an ASSA A111 / CS1 / CT3 past-paper worked example here, showing full exam-speed steps.
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 4
+**Correct Answer: B (`k - 1`).**
+- When $u \le P(X = 0) = \texttt{ppois(0, 5)}$, the `while` loop never executes and `k` stays `1`, so `x[j]` must record `k - 1 = 0`!
 :::
 
-## Recurring Questions, Examiner Traps & MCQ Patterns
+### Drill 5 — MSE Decomposition & Bias–Variance Trade-Off (Ch. 5)
+Estimator $\tilde{\theta}$ has $\operatorname{Bias}(\tilde{\theta}) = 2$ and $\operatorname{Var}(\tilde{\theta}) = 5$, while unbiased estimator $\hat{\theta}$ has $\operatorname{Var}(\hat{\theta}) = 10$. Which statement is TRUE?
+- **A.** $\hat{\theta}$ has strictly lower MSE because it is unbiased.
+- **B.** $\tilde{\theta}$ has strictly lower MSE ($9 < 10$) despite being biased.
+- **C.** Both estimators have the same MSE ($10$).
+- **D.** $\operatorname{MSE}(\tilde{\theta}) = 5 + 2 = 7$.
 
-::: {.callout-warning}
-## ASSA / IFoA Examiner's Report Notes
-- Record high-frequency exam triggers for **Past-Paper Patterns, MCQ Traps & Paper B (R Lab)** here.
-- List engineered MCQ distractors and zero-partial-credit traps to watch out for.
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 5
+**Correct Answer: B ($\operatorname{MSE}(\tilde{\theta}) = 5 + 2^2 = 9 < 10 = \operatorname{MSE}(\hat{\theta})$).**
+- *Distractor autopsy:* **D** forgets to **square** the bias!
 :::
 
-## Computational Lab (Python / R)
+### Drill 6 — $\chi^2$ Goodness-of-Fit Degrees of Freedom (Ch. 6)
+Claims are grouped into $8$ intervals; after pooling the last two intervals so all $E_i \ge 5$, there are $7$ groups. A 2-parameter Gamma$(\alpha, \lambda)$ distribution is fitted by MLE to the data. What are the $\chi^2$ degrees of freedom?
+- **A.** $7$ · **B.** $6$ · **C.** $5$ · **D.** $4$
 
-```python
-# Add reproducible numerical verification or Paper B simulation code here
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 6
+**Correct Answer: D ($\nu = 4$).**
+- After pooling, $k = 7$ groups and $m = 2$ parameters estimated from data $\implies \nu = k - 1 - m = 7 - 1 - 2 = \mathbf{4}$.
+:::
+
+### Drill 7 — Regression Mean CI vs. Individual Prediction Interval (Ch. 7)
+In simple linear regression, as $|x_0 - \bar{x}|$ increases, what happens to the widths of the 95% mean CI and 95% individual PI, and which is wider?
+- **A.** Both widen; the individual PI is strictly wider by an extra `+ 1` inside the square root.
+- **B.** Both stay constant width; the individual PI is wider.
+- **C.** Both widen; the mean CI is wider because it averages over $n$ points.
+- **D.** Only the individual PI widens as $|x_0 - \bar{x}|$ grows.
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 7
+**Correct Answer: A.**
+- Both formulas contain $(x_0 - \bar{x})^2 / S_{xx}$ (narrowest at $x_0 = \bar{x}$, widening symmetrically away from $\bar{x}$), and the PI includes `+ 1` for individual error variance $\sigma^2$.
+:::
+
+### Drill 8 — GLM Canonical Link & Factor Parameter Count (Ch. 8 / CS1A Sep 2025 Q9)
+In a Gamma GLM with a 4-level factor `Region` and a 3-level factor `Vehicle`, what is (i) the **canonical link** of the Gamma family, and (ii) the number of parameters in `Region * Vehicle` (including intercept)?
+- **A.** Log link; $12$ parameters · **B.** Reciprocal link ($-1/\mu$); $12$ parameters · **C.** Reciprocal link ($-1/\mu$); $7$ parameters · **D.** Log link; $6$ parameters
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 8
+**Correct Answer: B (Reciprocal link; $12$ parameters).**
+- Gamma canonical link is **reciprocal** ($\theta = -1/\mu$; log link is popular in pricing but is *non-canonical*!).
+- `Region * Vehicle` = `1 + Region + Vehicle + Region:Vehicle` has $1 + 3 + 2 + (3\times 2) = \mathbf{12}$ parameters ($= 4 \times 3$, saturated across the 12 cells!).
+:::
+
+### Drill 9 — Beta–Geometric Conjugate Posterior (CS1A April 2025 Q2 Pattern)
+$X_1, \dots, X_{20} \stackrel{\text{i.i.d.}}{\sim} \text{Geom}(p)$ (Type 1: $x \ge 1$) with $\bar{x} = 26$ and prior $p \sim \text{Beta}(5, 7)$. What is the posterior distribution of $p$?
+- **A.** $\text{Beta}(25, 527)$ · **B.** $\text{Beta}(25, 507)$ · **C.** $\text{Beta}(525, 27)$ · **D.** $\text{Beta}(20, 500)$
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 9
+**Correct Answer: B ($\text{Beta}(25, 507)$).**
+- Type 1 Geometric likelihood is $\prod p(1-p)^{x_i - 1} = p^{20}(1-p)^{520 - 20} = p^{20}(1-p)^{500} \implies \text{Beta}(5+20,\, 7+500) = \text{Beta}(25, 507)$.
+- *Distractor autopsy:* **A** forgets to subtract $n = 20$ from $\sum x_i = 520$ (confusing Type 1 with Type 2!).
+:::
+
+### Drill 10 — Bayesian Loss Functions & Credibility Weight $Z$ (Ch. 9)
+Under **absolute error loss** $L(\hat{\theta}, \theta) = |\hat{\theta} - \theta|$, what is the optimal Bayes estimator, and how does the credibility weight $Z = n / (n + s^2/v)$ change if within-risk variance $s^2$ increases?
+- **A.** Posterior mean; $Z$ increases · **B.** Posterior median; $Z$ decreases · **C.** Posterior mode; $Z$ decreases · **D.** Posterior median; $Z$ increases
+
+::: {.callout-tip collapse="true"}
+## Reveal Solution & Distractor Autopsy — Drill 10
+**Correct Answer: B (Posterior median; $Z$ decreases).**
+- Absolute error loss $\implies$ **posterior median**; larger within-risk noise $s^2$ increases $k = s^2/v$, lowering $Z$ so more weight shifts to the stable collective mean!
+:::
+
+### Python Verification Lab — Ch. 10 Instant Audit of Numerical Drills
+
+```{python}
+import numpy as np
+
+# Drill 1: x = 3 gives exact mean 65/39
+print(f"Drill 1 -> (53 + 4*3)/(36 + 3) = {(53 + 12)/(36 + 3):.6f} (rounds to 1.667)")
+# Drill 5: MSE comparison
+print(f"Drill 5 -> MSE(biased) = {5 + 2**2} vs MSE(unbiased) = {10}")
+# Drill 6: GoF df
+print(f"Drill 6 -> df = 7 - 1 - 2 = {7 - 1 - 2}")
+# Drill 8: Factor interaction parameter count
+print(f"Drill 8 -> 1 + (4-1) + (3-1) + (4-1)*(3-1) = {1 + 3 + 2 + 6}")
+# Drill 9: Beta-Geometric Type 1 posterior
+print(f"Drill 9 -> Beta(5+20, 7+(20*26 - 20)) = Beta({5+20}, {7+500})")
 ```

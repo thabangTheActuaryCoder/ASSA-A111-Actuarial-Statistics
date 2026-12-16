@@ -8,28 +8,62 @@
 \assatitleframe
   {PART I: DATA ANALYSIS (10\%) \quad|\quad LECTURE 1 OF 10}
   {Data Analysis \& Exploratory Visualisation}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 1.1 – 1.2 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Aims, data structures, reproducibility, Pearson/Spearman/Kendall correlations \& PCA}
+  {ASSA A111 Syl 1.1--1.2 \quad|\quad 2019 CS1 CMP Ch. 10}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 1.1 – 1.2}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{Aims, Data Structures \& Reproducible Research \hfill \sylref{Syl 1.1 · CS1 Ch. 10}}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Three Aims \& Data Structures}
+        \begin{itemize}
+          \item \textbf{Descriptive / Inferential / Predictive} analysis.
+          \item \textbf{Cross-sectional:} Multiple subjects at one point/period (e.g. CS1A Apr 2025 Q9).
+          \item \textbf{Time-series:} Single series tracked sequentially over time.
+          \item \textbf{Longitudinal (Panel):} Multiple subjects tracked repeatedly over time.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Reproducible Research Essentials}
+        \begin{itemize}
+          \item Raw data preserved untouched.
+          \item Scripted analysis (R / Python, no manual edits).
+          \item Fixed random seeds (\texttt{set.seed(1234)}).
+          \item Recorded package versions \& clear narrative (Quarto / R Markdown).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{5pt}
+  \begin{exampleblock}{CS1A April 2025 Q1 (Corrupted Frequency Table)}
+    Cars per household: 0(6), 1(13), 2(11), 3(6), 4($x$) with mean $1.667$:
+    $(53 + 4x)/(36 + x) = 1.667 \implies x = \mathbf{3}$ ($n=39$). Mode $= \mathbf{1}$, Median $= \mathbf{2}$.\\
+    \emph{Trap:} Mode stays $1$ for any small $x<13$, \textbf{but median drops to $1$ if $x=0$ or $1$!}
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Correlation Measures \& Principal Components Analysis \hfill \sylref{Syl 1.2 · CS1 Ch. 10}}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Measure} & \textbf{Formula} & \textbf{Measures} & \textbf{Outlier Robust?} \\
+    \midrule
+    \textbf{Pearson's $r$} & $S_{xy}/\sqrt{S_{xx}S_{yy}}$ & Linear association & \textbf{No} (pulled by leverage!) \\
+    \textbf{Spearman's $\rho_S$} & $1 - \frac{6\sum d_i^2}{n(n^2-1)}$ (no ties) & Monotonic rank association & \textbf{Yes} \\
+    \textbf{Kendall's $\tau$} & $(n_c - n_d)/\binom{n}{2}$ & Concordant minus discordant pairs & \textbf{Yes} (most robust) \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{4pt}
+  \begin{block}{Inference on $\rho$ \& PCA}
     \begin{itemize}
-        \item 1.1.1 Describe descriptive, inferential, and predictive aims of data analysis.
-        \item 1.1.2 Describe the stages of conducting a data analysis scientifically and suitable tools.
-        \item 1.1.3 Describe data sources and characteristics, including extremely large data sets.
-        \item 1.1.4 Explain reproducible research and the elements required to achieve it.
-        \item 1.2.1 Compute summary statistics and undertake exploratory data visualisations.
-        \item 1.2.2 Define, compute, and interpret Pearson's, Spearman's, and Kendall's correlation.
-        \item 1.2.3 Apply Principal Components Analysis (PCA) for dimensionality reduction.
+      \item \textbf{Exact test for $H_0:\rho=0$:} $T = r\sqrt{n-2}/\sqrt{1-r^2}\sim t_{n-2}$.
+      \item \textbf{Fisher's $z$-transform:} $Z_r = \frac{1}{2}\ln\frac{1+r}{1-r}\approx\mathcal{N}\!\left(\frac{1}{2}\ln\frac{1+\rho}{1-\rho},\;\frac{1}{n-3}\right)$.
+      \item \textbf{PCA:} Orthogonal components $Z_j = \mathbf{e}_j^\top\mathbf{X}$ from eigenvectors of $\mathbf{S}$ (or correlation $\mathbf{R}$ via \texttt{prcomp(df, scale.=TRUE)} when units differ!); variance explained $= \sum_{j=1}^k \lambda_j / \sum \lambda_j$.
     \end{itemize}
   \end{block}
-  \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
-  \end{exampleblock}
 \end{frame}
 
 \end{document}

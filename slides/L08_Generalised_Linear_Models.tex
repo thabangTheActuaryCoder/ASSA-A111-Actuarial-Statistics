@@ -8,24 +8,55 @@
 \assatitleframe
   {PART IV: REGRESSION THEORY \& APPLICATIONS (30\%) \quad|\quad LECTURE 8 OF 10}
   {Generalised Linear Models (GLMs)}
-  {Structured study deck aligned to the 2027 ASSA Subject A111 syllabus (ready for notes \& worked examples)}
-  {ASSA Subject A111 --- Objectives 4.2 (CS1 / CT3)}
-  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga Actuarial Series (2027)}
+  {Exponential family, variance functions, canonical links, scaled deviance \& Analysis of Deviance}
+  {ASSA A111 Syl 4.2 \quad|\quad 2019 CS1 CMP Ch. 12}
+  {ASSA Subject A111: Actuarial Statistics \quad|\quad Khalanga --- The Actuary Coder (2027)}
 
-\begin{frame}[t]{Syllabus objectives \& study checklist \hfill \sylref{Syl 4.2}}
-  \begin{block}{2027 ASSA A111 Objectives}
-    \footnotesize
+\begin{frame}[t]{Exponential Family \& Canonical Links \hfill \sylref{Syl 4.2.1--4.2.3 · CS1 Ch. 12}}
+  \scriptsize
+  $f(y;\theta,\phi) = \exp\!\left\{\dfrac{y\theta - b(\theta)}{a(\phi)} + c(y,\phi)\right\} \implies \mathbb{E}[Y] = \mu = b'(\theta), \quad \operatorname{Var}(Y) = a(\phi)b''(\theta) = a(\phi)V(\mu)$.
+  \vspace{4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Distribution} & $\theta$ & $b(\theta)$ & $a(\phi)$ & $\mu = b'(\theta)$ & $V(\mu)$ & \textbf{Canonical Link $g(\mu)=\theta$} \\
+    \midrule
+    $\mathcal{N}(\mu,\sigma^2)$ & $\mu$ & $\theta^2/2$ & $\sigma^2$ & $\theta$ & $1$ & \textbf{Identity:} $\eta = \mu$ \\
+    $\mathrm{Poisson}(\mu)$ & $\ln\mu$ & $e^\theta$ & $1$ & $e^\theta$ & $\mu$ & \textbf{Log:} $\eta = \ln\mu$ \\
+    $\mathrm{Binomial}(n,p)$ & $\ln\frac{p}{1-p}$ & $n\ln(1+e^\theta)$ & $1$ & $np$ & $\mu(1-\mu/n)$ & \textbf{Logit:} $\eta = \ln\frac{\mu}{n-\mu}$ \\
+    $\mathrm{Exp}(\lambda)$ & $-\lambda$ & $-\ln(-\theta)$ & $1$ & $-1/\theta$ & $\mu^2$ & \textbf{Reciprocal:} $\eta = -1/\mu$ \\
+    $\mathrm{Gamma}(\alpha,\lambda)$ & $-1/\mu$ & $-\ln(-\theta)$ & $1/\alpha$ & $-1/\theta$ & $\mu^2$ & \textbf{Reciprocal:} $\eta = -1/\mu$ (log popular!) \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+  \begin{block}{Parameter Counting, Offsets \& Residuals}
     \begin{itemize}
-        \item 4.2.1–4.2.2 Exponential family form (binomial, Poisson, exponential, gamma, normal), variance function \& scale.
-        \item 4.2.3–4.2.5 Link \& canonical link functions; factors, interactions, and linear predictors.
-        \item 4.2.6–4.2.10 Deviance, scaled deviance, analysis of deviance, Pearson \& deviance residuals, LRT, software interpretation.
+      \item $L$-level factor $\to L-1$ params; interaction $A:B \to (L_A-1)(L_B-1)$ params; Poisson exposure offset: $\ln\mu_i = \ln E_i + \mathbf{x}_i^\top\boldsymbol{\beta}$.
+      \item Scaled Deviance $D^* = 2(\ell_S - \ell_M) = D/\phi$; Pearson $r_i^P = (y_i-\hat{\mu}_i)/\sqrt{V(\hat{\mu}_i)}$; Deviance $\sum (r_i^D)^2 = D$.
     \end{itemize}
   \end{block}
+\end{frame}
+
+\begin{frame}[t]{Analysis of Deviance --- CS1A Sept 2025 Q9 Walkthrough \hfill \sylref{Syl 4.2.6--4.2.9}}
+  \scriptsize
+  20 cells: \textbf{NWL} (5 levels $\to 4$), \textbf{SMK} (2 $\to 1$), \textbf{CRR} (2 $\to 1$). For known $\phi=1$: $\Delta D^* \approx \chi^2_{p_B - p_A}$ (for unknown $\phi$: use $F$-test!).
   \vspace{4pt}
-  \begin{exampleblock}{Next additions}
-    \footnotesize
-    Add core theorems, diagrams, worked past-paper walkthroughs, and Paper B code snippets here.
-  \end{exampleblock}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}clcccccc@{}}
+    \toprule
+    \textbf{Model} & \textbf{Formula} & $p$ & \textbf{Res df} & $D^*$ & $\Delta D^*$ & $\chi^2_{0.95;\,\Delta\mathrm{df}}$ & \textbf{Decision (5\%)} \\
+    \midrule
+    0 & \texttt{1} (Constant) & 1 & 19 & 86.5 & --- & --- & Baseline \\
+    1 & \texttt{NWL + SMK} & 6 & 14 & 68.6 & 17.9 (5 df) & 11.070 & \textbf{Significant} ($p=0.0031$) \\
+    2 & \texttt{NWL + SMK + CRR} & 7 & 13 & 45.7 & 22.9 (1 df) & 3.841 & \textbf{Significant} ($p<0.0001$) \\
+    3 & \texttt{NWL + SMK + NWL:SMK + CRR} & 11 & 9 & 11.3 & 34.4 (4 df) & 9.488 & \textbf{Significant (OPTIMAL!)} \\
+    4 & \texttt{NWL * SMK * CRR} (Saturated) & 20 & 0 & 0.0 & 11.3 (9 df) & 16.919 & Not sig. ($p=0.2557$) \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+  \begin{alertblock}{R Paper B Syntax}
+    \texttt{anova(m1, m2, test = "Chisq")} for Poisson/Binomial ($\phi=1$); \texttt{anova(m1, m2, test = "F")} for Gamma/Normal! Always wrap categorical codes with \texttt{factor(...)}!
+  \end{alertblock}
 \end{frame}
 
 \end{document}
