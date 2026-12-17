@@ -149,15 +149,35 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab & R Paper B Equivalents
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
 
 ```r
-# R Paper B (CS1B) Equivalent Commands
+# Simple OLS Regression + 95% Confidence vs Prediction Interval at x = 35
+x <- c(22, 26, 30, 35, 40, 45, 50, 55, 60, 67)
+y <- c(14.2, 13.0, 11.8, 10.9, 9.6, 8.9, 8.2, 7.8, 7.1, 6.5)
+
 mod <- lm(y ~ x)
-summary(mod); anova(mod); plot(mod)
-predict(mod, newdata = data.frame(x = 35), interval = "confidence") # Mean CI
-predict(mod, newdata = data.frame(x = 35), interval = "prediction") # Individual PI
+sm  <- summary(mod)
+ci  <- predict(mod, newdata = data.frame(x = 35), interval = "confidence")
+pi  <- predict(mod, newdata = data.frame(x = 35), interval = "prediction")
+
+cat(sprintf("OLS  -> a = %.4f, b = %.4f | R^2 = %.2f%% | s_e = %.4f | t_b = %.2f\n",
+            coef(mod)[1], coef(mod)[2], 100 * sm$r.squared, sm$sigma, sm$coefficients[2, 3]))
+cat(sprintf("x=35 -> yhat = %.4f | 95%% Mean CI = (%.4f, %.4f) | 95%% Pred PI = (%.4f, %.4f)\n",
+            ci[1], ci[2], ci[3], pi[2], pi[3]))
 ```
+
+```text
+# Verified R 4.6.0 Console Output:
+OLS  -> a = 17.0533, b = -0.1687 | R^2 = 95.82% | s_e = 0.5618 | t_b = -13.54
+x=35 -> yhat = 11.1495 | 95% Mean CI = (10.6797, 11.6192) | 95% Pred PI = (9.7714, 12.5275)
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -174,3 +194,5 @@ se_m = s_e * np.sqrt(1/10 + (35-xb)**2/Sxx); se_p = s_e * np.sqrt(1 + 1/10 + (35
 print(f"OLS -> a = {a:.4f}, b = {b:.4f} | R^2 = {1 - SSE/Syy:.4%} | s_e = {s_e:.4f} | t_b = {b/(s_e/np.sqrt(Sxx)):.2f}")
 print(f"x=35-> yhat = {y35:.4f} | 95% Mean CI = ({y35-t95*se_m:.4f}, {y35+t95*se_m:.4f}) | 95% Pred PI = ({y35-t95*se_p:.4f}, {y35+t95*se_p:.4f})")
 ```
+
+:::

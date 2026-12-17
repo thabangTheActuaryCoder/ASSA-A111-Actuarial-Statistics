@@ -151,16 +151,42 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab & R Paper B Equivalents
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
 
 ```r
-# R Paper B (CS1B) Equivalent Commands — Fitting & Comparing GLMs
-m1 <- glm(claims ~ NWL + SMK, family = poisson(link = "log"), offset = log(exposure), data = df)
-m2 <- glm(claims ~ NWL * SMK + CRR, family = poisson(link = "log"), offset = log(exposure), data = df)
-summary(m2); anova(m1, m2, test = "Chisq")     # For Poisson/Binomial (phi = 1)
-# For Gamma/Normal (unknown phi): anova(m1, m2, test = "F")
-residuals(m2, type = "deviance"); residuals(m2, type = "pearson")
+# Verify CS1A Sept 2025 Q9 exact nested deviance table (chi-square LRT)
+transitions <- data.frame(
+  step = c("M0->M1", "M1->M2", "M2->M3", "M3->M4"),
+  dD   = c(17.9, 22.9, 34.4, 11.3),
+  ddf  = c(5, 1, 4, 9)
+)
+for (k in seq_len(nrow(transitions))) {
+  crit <- qchisq(0.95, df = transitions$ddf[k])
+  pval <- pchisq(transitions$dD[k], df = transitions$ddf[k], lower.tail = FALSE)
+  dec  <- ifelse(transitions$dD[k] > crit, "KEEP", "REJECT (Stop at M3!)")
+  cat(sprintf("%s: dD = %4.1f (df=%d) | chi2_0.95 = %6.3f | p = %.5f -> %s\n",
+              transitions$step[k], transitions$dD[k], transitions$ddf[k], crit, pval, dec))
+}
+
+# Paper B GLM template:
+# m1 <- glm(claims ~ NWL + SMK, family = poisson(link = "log"), offset = log(exposure), data = df)
+# m2 <- glm(claims ~ NWL * SMK + CRR, family = poisson(link = "log"), offset = log(exposure), data = df)
+# anova(m1, m2, test = "Chisq")  # use test = "F" for Gamma/Normal
 ```
+
+```text
+# Verified R 4.6.0 Console Output:
+M0->M1: dD = 17.9 (df=5) | chi2_0.95 = 11.070 | p = 0.00307 -> KEEP
+M1->M2: dD = 22.9 (df=1) | chi2_0.95 =  3.841 | p = 0.00000 -> KEEP
+M2->M3: dD = 34.4 (df=4) | chi2_0.95 =  9.488 | p = 0.00000 -> KEEP
+M3->M4: dD = 11.3 (df=9) | chi2_0.95 = 16.919 | p = 0.25570 -> REJECT (Stop at M3!)
+```
+
+#### Python Verification
 
 ```{python}
 from scipy.stats import chi2
@@ -172,3 +198,5 @@ for name, dD, ddf in transitions:
     pval = 1 - chi2.cdf(dD, ddf)
     print(f"{name}: dD = {dD:4.1f} (df={ddf}) | chi2_0.95 = {crit:6.3f} | p = {pval:.5f} -> {'KEEP' if dD > crit else 'REJECT (Stop at M3!)'}")
 ```
+
+:::

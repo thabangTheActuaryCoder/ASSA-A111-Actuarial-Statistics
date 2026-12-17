@@ -123,7 +123,38 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab — Ch. 4 Exact Gamma vs. CLT & $F$-Distribution
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
+
+```r
+# 1. Exact Gamma vs CLT for S_100 ~ Gamma(shape = 100, rate = 0.002)
+p_exact <- pgamma(58000, shape = 100, rate = 0.002, lower.tail = FALSE)
+p_clt   <- pnorm((58000 - 50000) / 5000, lower.tail = FALSE)
+cat(sprintf("P(S_100 > 58,000) -> Exact Gamma = %.2f%% | CLT = %.2f%%\n",
+            100 * p_exact, 100 * p_clt))
+
+# 2. Variance ratio F(15, 10) check & reciprocal identity
+F_obs <- 36 / 16
+F_u95 <- qf(0.95, df1 = 15, df2 = 10)
+F_l05 <- qf(0.05, df1 = 15, df2 = 10)
+p_two <- 2 * min(pf(F_obs, 15, 10, lower.tail = FALSE), pf(F_obs, 15, 10))
+cat(sprintf("F_obs = %.4f | F_0.95(15,10) = %.4f | two-sided p = %.4f\n",
+            F_obs, F_u95, p_two))
+cat(sprintf("Reciprocal identity: F_0.05(15,10) = %.4f vs 1/F_0.95(10,15) = %.4f\n",
+            F_l05, 1 / qf(0.95, 10, 15)))
+```
+
+```text
+# Verified R 4.6.0 Console Output:
+P(S_100 > 58,000) -> Exact Gamma = 6.00% | CLT = 5.48%
+F_obs = 2.2500 | F_0.95(15,10) = 2.8450 | two-sided p = 0.1984
+Reciprocal identity: F_0.05(15,10) = 0.3931 vs 1/F_0.95(10,15) = 0.3931
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -142,3 +173,5 @@ p_two = 2 * min(1 - sp_f.cdf(F_obs, 15, 10), sp_f.cdf(F_obs, 15, 10))
 print(f"F_obs = {F_obs:.4f} | F_0.95(15,10) = {F_u95:.4f} | two-sided p = {p_two:.4f}")
 print(f"Reciprocal identity: F_0.05(15,10) = {F_l05:.4f} vs 1/F_0.95(10,15) = {1/sp_f.ppf(0.95, 10, 15):.4f}")
 ```
+
+:::

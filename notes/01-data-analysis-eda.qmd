@@ -151,16 +151,41 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab & R Paper B Equivalents
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
 
 ```r
-# R Paper B (CS1B) Equivalent Commands
-cor(x, y, method = "pearson")      # Pearson r
-cor(x, y, method = "spearman")     # Spearman rho
-cor(x, y, method = "kendall")      # Kendall tau
-cor.test(x, y, method = "pearson") # Exact t-test & Fisher z CI
-pca <- prcomp(df, scale. = TRUE); summary(pca); screeplot(pca, type = "l")
+# 1. CS1A Apr 2025 Q1 — Missing frequency x verification
+for (x_cand in 0:4) {
+  s <- rep(0:4, times = c(6, 13, 11, 6, x_cand))
+  cat(sprintf("x = %d -> n = %2d, mean = %.4f, median = %.1f\n",
+              x_cand, length(s), mean(s), median(s)))
+}
+
+# 2. Correlation comparison (Pearson vs Spearman vs Kendall)
+x <- c(10, 15, 20, 25, 30, 35, 40, 80)
+y <- c(12, 18, 22, 29, 31, 38, 44, 50)
+cat(sprintf("\nPearson r = %.4f | Spearman rho = %.4f | Kendall tau = %.4f\n",
+            cor(x, y, method = "pearson"),
+            cor(x, y, method = "spearman"),
+            cor(x, y, method = "kendall")))
 ```
+
+```text
+# Verified R 4.6.0 Console Output:
+x = 0 -> n = 36, mean = 1.4722, median = 1.0
+x = 1 -> n = 37, mean = 1.5405, median = 1.0
+x = 2 -> n = 38, mean = 1.6053, median = 1.5
+x = 3 -> n = 39, mean = 1.6667, median = 2.0
+x = 4 -> n = 40, mean = 1.7250, median = 2.0
+
+Pearson r = 0.8999 | Spearman rho = 1.0000 | Kendall tau = 1.0000
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -176,3 +201,5 @@ x = np.array([10, 15, 20, 25, 30, 35, 40, 80], dtype=float)
 y = np.array([12, 18, 22, 29, 31, 38, 44, 50], dtype=float)
 print(f"\nPearson r = {pearsonr(x,y)[0]:.4f} | Spearman rho = {spearmanr(x,y)[0]:.4f} | Kendall tau = {kendalltau(x,y)[0]:.4f}")
 ```
+
+:::

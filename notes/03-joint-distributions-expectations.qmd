@@ -134,7 +134,31 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab — Ch. 3 Tower Property & Eve's Law
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
+
+```r
+# Monte Carlo verification of CS1A Sept 2025 Q1 (Tower Property & Eve's Law)
+# NOTE: rgeom(n, p) is Type 2 (0,1,2,...), so add +1 for Type 1 (1,2,3,...)!
+set.seed(2027)
+Y <- rgeom(100000, prob = 0.5) + 1
+X <- rpois(100000, lambda = Y)
+
+cat("Exact   -> E[X] = 2.0000 | Var(X) = 4.0000 | SD(X) = 2.0000\n")
+cat(sprintf("Sim100k -> E[X] = %.4f | Var(X) = %.4f | SD(X) = %.4f\n",
+            mean(X), var(X), sd(X)))
+```
+
+```text
+# Verified R 4.6.0 Console Output:
+Exact   -> E[X] = 2.0000 | Var(X) = 4.0000 | SD(X) = 2.0000
+Sim100k -> E[X] = 2.0036 | Var(X) = 4.0642 | SD(X) = 2.0160
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -147,3 +171,5 @@ X = rng.poisson(lam=Y)
 print(f"Exact  -> E[X] = 2.0000 | Var(X) = 4.0000 | SD(X) = 2.0000")
 print(f"Sim100k-> E[X] = {X.mean():.4f} | Var(X) = {X.var():.4f} | SD(X) = {X.std():.4f}")
 ```
+
+:::

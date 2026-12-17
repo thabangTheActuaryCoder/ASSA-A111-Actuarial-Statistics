@@ -152,19 +152,37 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab & R Paper B Equivalents
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
 
 ```r
-# R Paper B (CS1B) Equivalent Commands — Numerical MLE & Bootstrap
+# 1. Numerical Poisson MLE & Observed Fisher Information via nlm()
+y <- c(2, 0, 3, 1, 4, 2, 1, 3, 0, 2)
 neg_ll <- function(theta) -sum(dpois(y, lambda = theta, log = TRUE))
 fit <- nlm(neg_ll, p = 1.5, hessian = TRUE)
-theta_hat <- fit$estimate; se_hat <- sqrt(1 / fit$hessian[1, 1])
+th_hat <- fit$estimate
+se_hat <- sqrt(1 / fit$hessian[1, 1])
 
-# Non-parametric Bootstrap
+cat(sprintf("Poisson MLE (nlm) -> theta_hat = %.4f | SE = %.4f | 95%% CI = (%.4f, %.4f)\n",
+            th_hat, se_hat, th_hat - qnorm(0.975) * se_hat, th_hat + qnorm(0.975) * se_hat))
+
+# 2. Non-parametric Bootstrap 95% CI for sample mean
 set.seed(2027)
-boot_med <- replicate(5000, median(sample(x, length(x), replace = TRUE)))
-quantile(boot_med, c(0.025, 0.975))
+boot_means <- replicate(5000, mean(sample(y, length(y), replace = TRUE)))
+ci_b <- quantile(boot_means, c(0.025, 0.975))
+cat(sprintf("Bootstrap 95%% CI  -> (%.4f, %.4f)\n", ci_b[1], ci_b[2]))
 ```
+
+```text
+# Verified R 4.6.0 Console Output:
+Poisson MLE (nlm) -> theta_hat = 1.8000 | SE = 0.4243 | 95% CI = (0.9684, 2.6316)
+Bootstrap 95% CI  -> (1.0000, 2.6000)
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -174,3 +192,5 @@ th_hat = y.mean()
 se_hat = np.sqrt(th_hat / len(y))
 print(f"Poisson MLE -> theta_hat = {th_hat:.2f} | CRLB SE = {se_hat:.4f} | 95% CI = ({th_hat - 1.96*se_hat:.4f}, {th_hat + 1.96*se_hat:.4f})")
 ```
+
+:::

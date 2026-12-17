@@ -160,7 +160,48 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Python Verification Lab — Ch. 9 Conjugate Updating & EBCT Model 1
+### R (Exam Paper B) & Python Verification Lab
+
+::: {.panel-tabset}
+
+#### R (Exam Paper B)
+
+```r
+# 1. CS1A Apr 2025 Q2: Beta(5, 7) + n = 20, xbar = 26 (Type 1 Geom)
+alpha_p <- 5 + 20
+beta_p  <- 7 + (20 * 26 - 20)
+cat(sprintf("CS1A Apr 2025 Q2 -> Post Beta(%d, %d) | Mean = %.6f | Mode = %.6f\n",
+            alpha_p, beta_p, alpha_p / (alpha_p + beta_p), (alpha_p - 1) / (alpha_p + beta_p - 2)))
+
+# 2. Gamma-Poisson Credibility
+Z_gp <- 5 / (5 + 2)
+cat(sprintf("Gamma-Poisson    -> Z = %.4f | Cred Prem = %.4f (exact 19/7 = %.4f)\n",
+            Z_gp, Z_gp * 3 + (1 - Z_gp) * 2, 19 / 7))
+
+# 3. EBCT Model 1 (3 Risks x 4 Years)
+X <- matrix(c(12, 15, 14, 11,
+              20, 24, 18, 22,
+              30, 28, 34, 32), nrow = 3, byrow = TRUE)
+xb_i   <- rowMeans(X)
+m_hat  <- mean(xb_i)
+s2_hat <- mean(apply(X, 1, var))
+v_hat  <- var(xb_i) - s2_hat / ncol(X)
+Z_eb   <- ncol(X) / (ncol(X) + s2_hat / v_hat)
+cred   <- Z_eb * xb_i + (1 - Z_eb) * m_hat
+cat(sprintf("EBCT Model 1     -> m = %.4f | s^2 = %.4f | v = %.4f | Z = %.4f\n",
+            m_hat, s2_hat, v_hat, Z_eb))
+cat("                    Credibility premiums =", round(cred, 3), "\n")
+```
+
+```text
+# Verified R 4.6.0 Console Output:
+CS1A Apr 2025 Q2 -> Post Beta(25, 507) | Mean = 0.046992 | Mode = 0.045283
+Gamma-Poisson    -> Z = 0.7143 | Cred Prem = 2.7143 (exact 19/7 = 2.7143)
+EBCT Model 1     -> m = 21.6667 | s^2 = 5.5556 | v = 79.9444 | Z = 0.9829
+                    Credibility premiums = 13.148 21.011 30.841
+```
+
+#### Python Verification
 
 ```{python}
 import numpy as np
@@ -184,3 +225,5 @@ cred   = Z_eb * xb_i + (1 - Z_eb) * m_hat
 print(f"EBCT Model 1     -> m = {m_hat:.4f} | s^2 = {s2_hat:.4f} | v = {v_hat:.4f} | Z = {Z_eb:.4f}")
 print(f"                    Credibility premiums = {np.round(cred, 3)}")
 ```
+
+:::
