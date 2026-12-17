@@ -5,6 +5,7 @@ project:
     - "slides-pdf/*.pdf"
 
 book:
+  favicon: images/khalanga-favicon.png
   title: "ASSA Subject A111: Actuarial Statistics"
   subtitle: "Foundation Technical Study Notes & R/Python Lab · Khalanga Actuarial Series"
   author: "Thabang Bongani Junior Baloyi"
