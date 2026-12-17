@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 5.1 (15%) · **2019 CS1 CMP:** Ch. 13 (Bayesian Statistics), Ch. 14 (Credibility Theory) & Ch. 15 (EBCT) · **Slides:** [L09 PDF](slides-pdf/L09_Bayesian_Credibility.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"When the facts change, I change my mind. What do you do?"
+
+[— John Maynard Keynes]{.epigraph-author}
+:::
+
 Bayesian statistics treats unknown model parameters $\theta$ as random variables updated systematically as claim data arrive, while **Credibility Theory** translates Bayesian updating into the cornerstone actuarial experience-rating formula: blending a policyholder's own claims history with the wider portfolio mean [@assa2027a111; @acted2019cs1; @buhlmann2005credibility].
 
 ::: {.callout-tip}

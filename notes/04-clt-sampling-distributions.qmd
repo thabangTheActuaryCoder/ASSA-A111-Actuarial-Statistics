@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 2.5 – 2.6 (Part of Random Variables & Distributions, 20%) · **2019 CS1 CMP:** Ch. 5 (CLT) & Ch. 6 (Sampling & Inference) · **Slides:** [L04 PDF](slides-pdf/L04_CLT_Sampling_Distributions.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Order is not pressure which is imposed on society from without, but an equilibrium which is set up from within."
+
+[— Jose Ortega y Gasset]{.epigraph-author}
+:::
+
 Statistical inference connects an observed sample $X_1, \dots, X_n$ to unknown population parameters through **sampling distributions**. This chapter covers the **Central Limit Theorem (CLT)** (including continuity corrections for discrete sums) and the exact sampling distributions of $\bar{X}$, $S^2$, Student's $t$, and Fisher's $F$ under Normal populations [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}

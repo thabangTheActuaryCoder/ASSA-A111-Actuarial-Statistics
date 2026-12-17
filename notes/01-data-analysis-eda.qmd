@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 1.1 – 1.2 (10%) · **2019 CS1 CMP:** Ch. 10 (Data Analysis) · **Slides:** [L01 PDF](slides-pdf/L01_Data_Analysis_EDA.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"The greatest value of a picture is when it forces us to notice what we never expected to see."
+
+[— John W. Tukey]{.epigraph-author}
+:::
+
 Every actuarial modelling exercise begins with understanding the data before fitting a single distribution or regression. In **ASSA Subject A111**, Data Analysis carries **10%** of the syllabus and appears routinely in both **Paper A (CS1A)** — testing summary statistics, correlation measures, data types, and PCA concepts — and **Paper B (CS1B)**, where candidates explore datasets, produce publication-ready R plots, and verify reproducibility [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}

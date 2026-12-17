@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** Complete Exam Synthesis (Paper A / CS1A + Paper B / CS1B) · **2019 CS1 CMP (Ch. 1–15) & CS1 R Summary Sheets** · **Slides:** [L10 PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"We are what we repeatedly do. Excellence, then, is not an act, but a habit."
+
+[— Will Durant (on Aristotle)]{.epigraph-author}
+:::
+
 In **ASSA Subject A111**, you sit **Paper A (CS1A, 3h 20m)** and **Paper B (CS1B, 1h 50m R-based data analysis)** in the same sitting, and your weighted average must clear the pass mark. Crucially, modern **A111 / CS1A papers embed multiple-choice questions directly inside multi-part questions**, where a single sign error or parameterisation slip cascades into subsequent parts [@assa2027a111; @acted2019cs1; @ifoa_cs1_exams].
 
 ---

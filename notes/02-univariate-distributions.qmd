@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 2.1 (Part of Random Variables & Distributions, 20%) · **2019 CS1 CMP:** Ch. 1 (Probability Distributions) · **Slides:** [L02 PDF](slides-pdf/L02_Univariate_Distributions.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Probability theory is nothing but common sense reduced to calculation."
+
+[— Pierre-Simon Laplace]{.epigraph-author}
+:::
+
 Fluent command of univariate discrete and continuous probability families — their parameterisations in the **ASSA / IFoA Formulae and Tables (Orange Book)**, exact R function syntax (`d/p/q/r`), Poisson process duality, and **inverse-transform simulation** — underpins every calculation from Chapter 3 through Bayesian Credibility and GLMs [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}

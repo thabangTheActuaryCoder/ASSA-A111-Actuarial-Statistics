@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 4.2 (Part of Regression Theory, 30%) · **2019 CS1 CMP:** Ch. 12 (Generalised Linear Models) · **Slides:** [L08 PDF](slides-pdf/L08_Generalised_Linear_Models.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Everything should be made as simple as possible, but not simpler."
+
+[— Albert Einstein]{.epigraph-author}
+:::
+
 Actuarial claim counts (Poisson) and positive right-skewed claim severities (Gamma / Exponential) violate the Normal homoscedasticity assumptions of OLS. **Generalised Linear Models (GLMs)** are the workhorse of modern general-insurance pricing — unifying Normal, Poisson, Binomial, Exponential, and Gamma regressions under the **exponential dispersion family**, a **linear predictor $\eta$**, and a **link function $g(\mu) = \eta$** [@assa2027a111; @acted2019cs1; @dobson2018glm].
 
 ::: {.callout-tip}

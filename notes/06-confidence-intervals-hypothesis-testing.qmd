@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 3.2 – 3.3 (Part of Statistical Inference, 25%) · **2019 CS1 CMP:** Ch. 8 (Confidence Intervals) & Ch. 9 (Hypothesis Testing) · **Slides:** [L06 PDF](slides-pdf/L06_CI_Hypothesis_Testing.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Doubt is not a pleasant condition, but certainty is absurd."
+
+[— Voltaire]{.epigraph-author}
+:::
+
 Confidence intervals quantify estimation uncertainty, while hypothesis tests provide a formal decision framework for comparing actuarial models against observed data. This chapter covers **exact and asymptotic confidence intervals**, **one-sample, two-sample, and paired tests**, **Type I/II errors and Power**, and **Pearson's $\chi^2$ goodness-of-fit and contingency-table independence tests** [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}

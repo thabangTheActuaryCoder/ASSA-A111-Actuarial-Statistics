@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 2.2 – 2.4 (Part of Random Variables & Distributions, 20%) · **2019 CS1 CMP:** Ch. 2, 3 & 4 · **Slides:** [L03 PDF](slides-pdf/L03_Joint_Distributions_Expectations.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less."
+
+[— Marie Curie]{.epigraph-author}
+:::
+
 Actuarial models rarely involve a single isolated random variable — claim counts interact with claim severities, policy durations interact with mortality, and portfolios sum multiple correlated risks. This chapter masters **joint, marginal, and conditional distributions**, the **Tower Property & Law of Total Variance**, and **Moment / Cumulant Generating Functions (MGF & CGF)** [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}

@@ -11,6 +11,13 @@
 :::
 :::
 
+
+::: {.chapter-epigraph}
+"It always seems impossible until it is done."
+
+[— Nelson Mandela]{.epigraph-author}
+:::
+
 Welcome to the complete study notes, formal proofs, visual intuition diagrams, R Paper B command reference, and executable Python verification lab for **Subject A111 — Actuarial Statistics** (CS1A + CS1B), structured 100% to the **2027 ASSA Syllabus** and aligned to the **2019 ActEd CS1 Combined Materials Pack (Chapters 1–15)** and **2023–2025 CS1A/CS1B Examinations** [@assa2027a111; @acted2019cs1; @ifoa_cs1_exams].
 
 ::: {.callout-note}

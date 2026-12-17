@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 3.1 (Part of Statistical Inference, 25%) · **2019 CS1 CMP:** Ch. 7 (Point Estimation) · **Slides:** [L05 PDF](slides-pdf/L05_Estimation_MLE_Bootstrap.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"It is better to be roughly right than precisely wrong."
+
+[— John Maynard Keynes]{.epigraph-author}
+:::
+
 Once a parametric model $f(x; \theta)$ is specified, we estimate the unknown parameter $\theta$ from sample data $x_1, \dots, x_n$. This chapter covers **Method of Moments (MoM)**, **Maximum Likelihood Estimation (MLE)**, estimator quality (**Unbiasedness, Consistency, Mean Square Error, Efficiency & Cramér–Rao Lower Bound**), and **Bootstrap resampling** [@assa2027a111; @acted2019cs1; @casella2002inference].
 
 ::: {.callout-tip}

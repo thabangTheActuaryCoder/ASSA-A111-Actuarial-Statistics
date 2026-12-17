@@ -4,6 +4,13 @@
 **2027 ASSA Syllabus:** 4.1 (Part of Regression Theory, 30%) · **2019 CS1 CMP:** Ch. 11 & Ch. 11b · **Slides:** [L07 PDF](slides-pdf/L07_Linear_Regression.pdf)
 :::
 
+
+::: {.chapter-epigraph}
+"Simplicity is the ultimate sophistication."
+
+[— Leonardo da Vinci]{.epigraph-author}
+:::
+
 Regression theory and Generalised Linear Models together carry **30%** of ASSA Subject A111 — the single largest weighting in the exam. This chapter derives **Ordinary Least Squares (OLS)** from first principles, builds the **ANOVA variance decomposition**, distinguishes **mean-response confidence intervals from individual prediction intervals**, and covers **multiple linear regression, model selection, and residual diagnostics** [@assa2027a111; @acted2019cs1].
 
 ::: {.callout-tip}
