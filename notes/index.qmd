@@ -42,7 +42,9 @@ Welcome to the complete study notes, formal proofs, visual intuition diagrams, R
 | **Part IV: Regression Theory & Applications (30%)** | 8. Generalised Linear Models (GLMs) | 4.2 | Ch. 12 | [PDF](slides-pdf/L08_Generalised_Linear_Models.pdf) |
 | **Part V: Bayesian Statistics & Credibility (15%)** | 9. Bayesian Inference & Credibility Theory | 5.1 | Ch. 13, 14, 15 | [PDF](slides-pdf/L09_Bayesian_Credibility.pdf) |
 | **Part VI: Past-Paper & Exam Mastery** | 10. Past-Paper Patterns, MCQ Traps & Paper B (R Lab) | All (CS1A + CS1B) | Ch. 1–15 & X1–X4 | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
-| **Part VI: Past-Paper & Exam Mastery** | 11. MCQ Patterns, Speed-Tricks & R Paper B Mastery | All (CS1A + CS1B) | Distractor Autopsies & R Templates | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
+| **Part VI: Past-Paper & Exam Mastery** | 11. MCQ Patterns, Speed-Tricks & R Paper B Mastery | CS1A & CS1B (14 MCQs + Visuals) | 12 Blind-Spots & CS1B Decoder | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
+| **Part VI: Past-Paper & Exam Mastery** | 12. 40-Question Written Exam Bank (CS1A) | Full Syllabus (Q1–Q40) | Step-by-Step Mathematical Reasoning | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
+| **Part VI: Past-Paper & Exam Mastery** | 13. 40-Question R Practical Exam Bank (CS1B) | Paper B (RQ1–RQ40) | 8 Downloadable Base-R Scripts | [PDF](slides-pdf/L10_Past_Papers_Paper_B.pdf) |
 
 > *"All models are wrong, but some are useful."* — George E. P. Box
 

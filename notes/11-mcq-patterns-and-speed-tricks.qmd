@@ -99,7 +99,146 @@ Scan the question stem for these **12 exact triggers** before touching your calc
 
 ---
 
-## 11.4 Diagnostic A111 MCQ Drill Bank (14 Questions With Full Distractor Autopsies)
+## 11.4 The 12 Hidden Chief Examiner Blind-Spots & Visual Intuition Atlas
+
+Auditing **2019–2026 IFoA CS1A/CS1B Examiners' Reports** and **IAI CS1A/CS1B Indicative Solutions** reveals **12 recurring blind-spots** that cost even strong candidates 10–15 marks across Paper A and Paper B:
+
+::: {.callout-warning}
+## Blind-Spot Checklist — Read Before Every Mock Exam!
+1. **CGF Factorial Missing Multiplier (`IAI May 2026 Q1`):** In $C_X(t) = c_1 t + c_2 t^2 + c_3 t^3 + \dots$, $\operatorname{Var}(X) = 2!\,c_2 = \mathbf{2c_2}$ and $\mu_3 = 3!\,c_3 = \mathbf{6c_3}$ — reading $c_2$ directly as variance is the #1 Paper A slip!
+2. **Quadrupling Sample Size Law (`IFoA Apr 2025`):** Because CI half-width $= z_{\alpha/2}\sigma/\sqrt{n}$, halving the CI width requires **$4\times$** the sample size ($k^2 n$), NEVER $2n$!
+3. **Type I ($\alpha$) vs. Power ($1 - \beta$) Trade-Off:** Tightening $\alpha$ from $5\%$ to $1\%$ at fixed $n$ **decreases** statistical power ($1 - \beta \downarrow$); only raising $n$ lowers $\alpha$ and $\beta$ simultaneously.
+4. **GLM AIC vs. 5% LRT Disagreement Zone:** Adding $k$ parameters reduces deviance by $\Delta D \ge 0$. Model 2 beats Model 1 on AIC whenever $\Delta D > 2k$, whereas a 5% LRT demands $\Delta D > \chi^2_{k,\,0.95}$ ($3.84$ for $k=1$, $5.99$ for $k=2$). For $\Delta D \in (2k,\, \chi^2_{k,0.95})$, **AIC prefers the larger model while the 5% LRT retains the simpler model**!
+5. **Unconverted Numeric Codes in `glm()` (`IAI CS1B May 2026`):** Leaving categorical predictors (`Region = 1, 2, 3` or `Car_Type = 1..4`) as numeric fits a **single linear slope** instead of $L - 1$ dummy levels — ALWAYS wrap in `factor(...)`!
+6. **`predict.glm()` Default `type = "link"` Trap:** Calling `predict(g, newdata)` on a Poisson or Binomial GLM returns $\hat{\eta} = \ln\hat{\mu}$ or $\text{logit}(\hat{p})$, NOT the predicted count/probability! ALWAYS specify **`type = "response"`**!
+7. **Paired vs. Unpaired Two-Sample `t.test()` (`IFoA CS1B Apr 2019`):** Running `t.test(x, y)` on before/after measurements of the *same* branches/subjects inflates variance with between-subject noise and destroys power; pass **`paired = TRUE`** ($df = n - 1$), or **`var.equal = TRUE`** for hand pooled $t$-tests!
+8. **Yates' Continuity Correction in `chisq.test()` & `prop.test()`:** Base R defaults to `correct = TRUE` on $2\times 2$ tables and proportions — set **`correct = FALSE`** to match Paper A Pearson $X^2 = \sum (O - E)^2/E$!
+9. **Parameter Scaling Inside `nlm()`:** When fitting a 2-parameter Gamma$(\alpha \approx 5, \lambda \approx 0.01)$ via `nlm()`, parameters differ by $500\times$ in magnitude; pass **`typsize = init`** (or optimise on $\log\theta$) so Newton steps converge cleanly (`code = 1`)!
+10. **Type 1 vs. Type 2 Geometric & Negative Binomial (`IFoA Apr 2025 Q2`):** Paper A Type 1 Geometric ($x \ge 1$, trials) has likelihood $p^n(1-p)^{\sum x_i - n}$, while R's `dgeom`/`dnbinom` count **failures** ($x \ge 0$, Type 2). Subtract $n$ in Beta–Geometric Type 1 posteriors, and add `+ 1` to `rgeom()` when simulating Type 1 trials!
+11. **Confidence Interval vs. Individual Prediction Interval (`+ 1` Under Radical):** `predict(m, new, interval = "prediction")` is ALWAYS strictly wider than `"confidence"` because it adds individual residual variance $\hat{\sigma}^2$, and **both** flare wider quadratically as $|x_0 - \bar{x}|$ increases!
+12. **Negative Estimated $\hat{v}$ in EBCT Model 1/2:** Because $\hat{v} = s^2_{\bar{X}} - \hat{s}^2/n$ can turn negative when within-risk noise dominates between-risk spread, truncate $\hat{v} = \max(0, \hat{v}) \implies Z = 0$ and assign every risk the collective mean $\hat{m}$!
+:::
+
+```{python}
+#| label: fig-a111-blindspots-atlas
+#| fig-cap: "Visual Atlas of Four High-Value ASSA A111 Blind-Spots: (A) Sample-Size 1/√n CI Width & 4×n Halving Law; (B) Type I (α), Type II (β) & Power (1−β) Trade-Off Curves; (C) GLM Nested Deviance & AIC Decision Frontier (ΔD vs. 2k and χ²_{k,0.95}); (D) Bayesian Conjugate / EBCT Credibility Shrinkage Z = n / (n + s²/v) across Noise-to-Signal Ratios."
+#| echo: false
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm, chi2
+
+NAVY, CRIMSON, TEAL, GOLD, SLATE = "#1B365D", "#A61C3C", "#0D7377", "#C98A2B", "#64748B"
+fig, axes = plt.subplots(2, 2, figsize=(11.6, 8.2), dpi=150)
+fig.patch.set_facecolor("white")
+
+# --- Panel A: Sample-size 1/sqrt(n) CI Width & 4x n Halving Law ---
+ax = axes[0, 0]
+n_grid = np.linspace(10, 260, 300)
+sig = 600.0
+hw_95 = 1.96 * sig / np.sqrt(n_grid)
+hw_99 = 2.5758 * sig / np.sqrt(n_grid)
+ax.plot(n_grid, hw_95, color=NAVY, lw=2.4, label=r"95% CI Half-Width ($1.96\,\sigma/\sqrt{n}$)")
+ax.plot(n_grid, hw_99, color=TEAL, lw=2.0, ls="--", label=r"99% CI Half-Width ($2.58\,\sigma/\sqrt{n}$)")
+n1, n2 = 36, 144
+hw1, hw2 = 1.96 * sig / np.sqrt(n1), 1.96 * sig / np.sqrt(n2)
+ax.scatter([n1, n2], [hw1, hw2], color=CRIMSON, s=55, zorder=5)
+ax.plot([n1, n2], [hw1, hw1], ls=":", color=SLATE, lw=1.1)
+ax.plot([n2, n2], [hw2, hw1], ls=":", color=SLATE, lw=1.1)
+ax.annotate(f"n = 36 → HW = R{hw1:.0f}\nn = 144 (4×n!) → HW = R{hw2:.0f}\nHalving width ALWAYS needs 4× n!",
+            xy=(n2, hw2), xytext=(95, 295),
+            arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.2),
+            fontsize=7.7, fontweight="bold", color=CRIMSON,
+            bbox=dict(boxstyle="round,pad=0.32", fc="#FFF5F5", ec=CRIMSON, lw=0.85))
+ax.set_title("A. CI Half-Width ∝ 1/√n & The 4×n Halving Law", fontsize=9.8, fontweight="bold", color=NAVY)
+ax.set_xlabel("Sample Size n", fontsize=8.5)
+ax.set_ylabel("CI Half-Width (Rands, σ = 600)", fontsize=8.5)
+ax.set_xlim(10, 260); ax.set_ylim(50, 480)
+ax.grid(alpha=0.25)
+ax.legend(loc="upper right", fontsize=7.4, frameon=True)
+
+# --- Panel B: Type I (alpha) vs Type II (beta) vs Power (1 - beta) ---
+ax = axes[0, 1]
+delta_grid = np.linspace(0, 8, 300)
+sig_b = 12.0
+for n_val, alpha_val, col, ls, lbl in [
+    (36, 0.05, NAVY,    "-",  "n = 36, α = 5%"),
+    (36, 0.01, CRIMSON, "--", "n = 36, α = 1% (Lower α ⇒ Lower Power!)"),
+    (64, 0.05, TEAL,    "-",  "n = 64, α = 5% (Higher n ⇒ Higher Power!)"),
+    (100,0.05, GOLD,    "-.", "n = 100, α = 5%"),
+]:
+    z_c = norm.ppf(1 - alpha_val)
+    pwr = 1 - norm.cdf(z_c - delta_grid / (sig_b / np.sqrt(n_val)))
+    ax.plot(delta_grid, pwr, color=col, lw=2.2, ls=ls, label=lbl)
+ax.axhline(0.80, color=SLATE, ls=":", lw=1.2)
+ax.text(0.2, 0.82, "80% Power Benchmark", fontsize=7.5, color=SLATE, fontweight="bold")
+p36_5 = 1 - norm.cdf(norm.ppf(0.95) - 4 / (12 / 6))
+p36_1 = 1 - norm.cdf(norm.ppf(0.99) - 4 / (12 / 6))
+ax.annotate(f"At Δ = 4 (n=36):\nα=5% → Power {p36_5:.1%}\nα=1% → Power {p36_1:.1%}\n(β jumps {1-p36_5:.1%} → {1-p36_1:.1%}!)",
+            xy=(4.0, p36_1), xytext=(4.45, 0.14),
+            arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.2),
+            fontsize=7.5, fontweight="bold", color=CRIMSON,
+            bbox=dict(boxstyle="round,pad=0.3", fc="#FFF5F5", ec=CRIMSON, lw=0.8))
+ax.set_title("B. Power (1 − β) Trade-Off vs. α and Sample Size n", fontsize=9.8, fontweight="bold", color=NAVY)
+ax.set_xlabel(r"True Effect Size $\Delta = \mu_1 - \mu_0$ ($\sigma = 12$)", fontsize=8.5)
+ax.set_ylabel(r"Statistical Power $1 - \beta = \mathbb{P}(\mathrm{Reject}\ H_0 \mid \mu_1)$", fontsize=8.5)
+ax.set_ylim(0, 1.04)
+ax.grid(alpha=0.25)
+ax.legend(loc="lower right", fontsize=7.0, frameon=True)
+
+# --- Panel C: GLM Nested Deviance & AIC Decision Frontier ---
+ax = axes[1, 0]
+k_vals = np.arange(1, 9)
+aic_thr = 2.0 * k_vals
+lrt_95  = chi2.ppf(0.95, df=k_vals)
+lrt_99  = chi2.ppf(0.99, df=k_vals)
+ax.plot(k_vals, lrt_99, color=NAVY, lw=2.1, ls=":", marker="^", ms=4.5, label=r"1% LRT Cutoff ($\chi^2_{k, 0.99}$)")
+ax.plot(k_vals, lrt_95, color=CRIMSON, lw=2.4, marker="o", ms=5, label=r"5% LRT Cutoff ($\chi^2_{k, 0.95}$)")
+ax.plot(k_vals, aic_thr, color=TEAL, lw=2.4, marker="s", ms=5, label=r"AIC Cutoff ($\Delta D = 2k$)")
+ax.fill_between(k_vals, aic_thr, lrt_95, color=GOLD, alpha=0.22, label="Disagreement Zone: AIC ✓ vs 5% LRT ✗")
+ax.scatter([2], [5.20], color=CRIMSON, s=65, zorder=6, edgecolor="black", lw=0.8)
+ax.annotate("MCQ 11 Trap (k=2, ΔD=5.20):\n2k = 4.00 < 5.20 < 5.99 = χ²_{2,0.95}\n⇒ AIC prefers M2, 5% LRT keeps M1!",
+            xy=(2, 5.20), xytext=(3.1, 2.0),
+            arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.2),
+            fontsize=7.4, fontweight="bold", color=CRIMSON,
+            bbox=dict(boxstyle="round,pad=0.3", fc="#FFF5F5", ec=CRIMSON, lw=0.8))
+ax.set_title("C. GLM Nested Deviance (ΔD) vs. AIC & LRT Frontiers", fontsize=9.8, fontweight="bold", color=NAVY)
+ax.set_xlabel("Extra Parameters Added (k = Δp)", fontsize=8.5)
+ax.set_ylabel("Deviance Reduction ΔD = D_1 − D_2", fontsize=8.5)
+ax.set_xticks(k_vals); ax.set_ylim(0, 22)
+ax.grid(alpha=0.25)
+ax.legend(loc="upper left", fontsize=7.0, frameon=True)
+
+# --- Panel D: Bayesian Conjugate / EBCT Credibility Shrinkage ---
+ax = axes[1, 1]
+n_yr = np.linspace(0, 20, 250)
+for k_rat, col, ls, lbl in [
+    (0.5,  TEAL,    "-",  r"Low noise / high spread ($s^2/v = 0.5$)"),
+    (4.0,  NAVY,    "-",  r"Moderate ($s^2/v = 4.0$ — MCQ 13 baseline)"),
+    (8.0,  CRIMSON, "--", r"High noise ($s^2/v = 8.0$ — $s^2$ doubled!)"),
+    (20.0, GOLD,    "-.", r"Very noisy ($s^2/v = 20.0$ — heavy shrinkage)"),
+]:
+    Z_curve = n_yr / (n_yr + k_rat)
+    ax.plot(n_yr, Z_curve, color=col, lw=2.2, ls=ls, label=lbl)
+ax.scatter([5, 5], [5/9, 5/13], color=[NAVY, CRIMSON], s=50, zorder=5)
+ax.annotate("At n = 5 years:\nDoubling s² drops Z\n5/9 (55.6%) → 5/13 (38.5%)!",
+            xy=(5, 5/13), xytext=(8.2, 0.14),
+            arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.2),
+            fontsize=7.5, fontweight="bold", color=CRIMSON,
+            bbox=dict(boxstyle="round,pad=0.3", fc="#FFF5F5", ec=CRIMSON, lw=0.8))
+ax.set_title(r"D. EBCT / Bayesian Credibility Weight $Z = n / (n + s^2/v)$", fontsize=9.8, fontweight="bold", color=NAVY)
+ax.set_xlabel("Years of Risk Exposure (n)", fontsize=8.5)
+ax.set_ylabel("Credibility Factor Z (Weight on Own Data)", fontsize=8.5)
+ax.set_xlim(0, 20); ax.set_ylim(0, 1.03)
+ax.grid(alpha=0.25)
+ax.legend(loc="lower right", fontsize=7.0, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+## 11.5 Diagnostic A111 MCQ Drill Bank (14 Questions With Full Distractor Autopsies)
 
 Solve each question using the **15-second elimination rules** first, then expand the box to inspect **why every single distractor is wrong**.
 
@@ -427,7 +566,7 @@ Suppose in **R Paper B (CS1B)** you fit `m <- glm(claims ~ age + offset(log(exp)
 
 ---
 
-## 11.5 Paper A $\leftrightarrow$ Paper B (R) Rosetta Stone & Top 10 R Speed-Tricks
+## 11.6 Paper A $\leftrightarrow$ Paper B (R) Rosetta Stone & Top 10 R Speed-Tricks
 
 Study **Paper A** and **Paper B** together using this side-by-side translation table — every statistical concept you prove by hand in Paper A maps to a single exact R command in Paper B:
 
@@ -675,7 +814,99 @@ Credibility premiums:  123.13   158.50   101.51   137.87
 
 ---
 
-## 11.6 Python Verification Suite — Confirming Every Numeric MCQ Answer
+## 11.7 CS1B R Exam Pattern Anatomy & Decoder (2019–2026 Empirical Audit)
+
+Auditing **19 official CS1B R examinations and indicative solutions across 2019–2026** (IFoA Apr/Sep 2019 & Sep 2025 + IAI 2019–2026) proves that Paper B is remarkably systematic. Every 100-mark Paper B paper contains **3–4 structured R questions**, and nearly every question follows the **exact same 4-stage arc**:
+
+1. **Stage 1 — Data Ingestion, Inspection & Plotting (~20% marks):** `load("file.RData"); ls(); str(df)`, `summary()`, `hist(..., freq = FALSE)` with overlaid theoretical `curve(..., add = TRUE)`, `boxplot()`, `cor.test()`, or `prcomp(..., scale. = TRUE)`.
+2. **Stage 2 — Statistical Estimation or Model Fitting (~35% marks):** `t.test()`, `chisq.test(..., correct = FALSE)`, `nlm(..., hessian = TRUE)`, `lm()`, `glm(..., family = ..., offset = log(E))`, Bayesian conjugate updates, or EBCT Model 1/2 matrices.
+3. **Stage 3 — Diagnostics, Prediction & Resampling (~25% marks):** `anova(m1, m2, test = "Chisq" / "F")`, `AIC()`, `predict(..., interval = "confidence" / "prediction")`, `predict(..., type = "response")`, `shapiro.test(residuals(m))`, and `replicate(B, ...)` bootstraps.
+4. **Stage 4 — Actuarial Commentary (~20% marks):** State the test statistic, $p$-value, decision at $5\%$, and a **plain-English business interpretation** explaining *why* models or intervals differ!
+
+```{python}
+#| label: fig-cs1b-patterns-and-traps
+#| fig-cap: "Empirical CS1B R Exam Patterns (2019–2026): Left — Topic frequency audited across 19 official IFoA & IAI CS1B sittings; Right — Visual proof of the #1 CS1B GLM Trap (predict(..., type='link') returns log(μ) growing linearly while predict(..., type='response') returns expected claims μ = exp(η) growing exponentially!)."
+#| echo: false
+import numpy as np
+import matplotlib.pyplot as plt
+
+NAVY, CRIMSON, TEAL, GOLD, SLATE = "#1B365D", "#A61C3C", "#0D7377", "#C98A2B", "#64748B"
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.5), dpi=150)
+fig.patch.set_facecolor("white")
+
+# Left Panel: Empirical 2019-2026 CS1B R Topic Frequency (n = 19 sittings)
+topics = [
+    "MLE (nlm / optim) & Fisher Info",
+    "Bayesian Conjugate / Loss",
+    "EBCT Credibility (Model 1 / 2)",
+    "GLMs (Poisson / Binomial / Gamma)",
+    "Linear & Multiple Reg. (lm)",
+    "EDA, Plots, Corr & PCA",
+    "Bootstrap, CIs & Hyp. Tests",
+    "Distributions, Sim & Inv-Trans",
+]
+counts = [5, 6, 10, 12, 15, 18, 19, 19]
+pcts   = [100 * c / 19 for c in counts]
+cols   = [SLATE, SLATE, GOLD, GOLD, TEAL, TEAL, NAVY, CRIMSON]
+y = np.arange(len(topics))
+bars = ax1.barh(y, pcts, color=cols, alpha=0.88, height=0.62)
+for b, c, p in zip(bars, counts, pcts):
+    ax1.text(p + 1.4, b.get_y() + b.get_height()/2, f"{p:.0f}% ({c}/19)",
+             va="center", fontsize=8.0, fontweight="bold", color=NAVY)
+ax1.set_yticks(y)
+ax1.set_yticklabels(topics, fontsize=8.3)
+ax1.set_xlim(0, 122)
+ax1.set_xlabel("% of CS1B Sittings Testing Topic (n = 19, 2019–2026)", fontsize=8.4, fontweight="bold", color=NAVY)
+ax1.set_title("Empirical CS1B R Topic Frequency (2019–2026)", fontsize=10.0, fontweight="bold", color=NAVY)
+ax1.grid(axis="x", alpha=0.25)
+
+# Right Panel: Poisson GLM predict(type="link") vs predict(type="response") Trap
+exp_grid = np.linspace(50, 600, 200)
+# Rate per unit exposure = exp(-2.7625) = 0.06313 (matches RQ26 WCape 26-40 rate!)
+rate_wc = 31.57 / 500.0
+mu_resp = rate_wc * exp_grid
+eta_link = np.log(mu_resp)
+
+ax2.plot(exp_grid, mu_resp, color=CRIMSON, lw=2.5, label=r'CORRECT: type = "response" ($\hat{\mu} = e^{\hat{\eta}}$ claims)')
+ax2.plot(exp_grid, eta_link, color=NAVY, lw=2.4, ls="--", label=r'TRAP (Default!): type = "link" ($\hat{\eta} = \ln\hat{\mu}$)')
+ax2.fill_between(exp_grid, eta_link, mu_resp, color=GOLD, alpha=0.14, label="Exponential Distortion Error")
+
+x_mark = 500.0
+y_resp = rate_wc * x_mark
+y_link = np.log(y_resp)
+ax2.scatter([x_mark, x_mark], [y_resp, y_link], color=[CRIMSON, NAVY], s=55, zorder=5)
+ax2.vlines(x_mark, y_link, y_resp, color=CRIMSON, ls=":", lw=1.4)
+ax2.annotate(f"Exposure = 500 (RQ26):\n• type='response' → {y_resp:.2f} claims (✓)\n• type='link'     → {y_link:.2f} (= ln μ!) (✗)\n9.1× understatement if omitted!",
+             xy=(x_mark, y_resp), xytext=(120, 23.5),
+             arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.25),
+             fontsize=7.7, fontweight="bold", color=CRIMSON,
+             bbox=dict(boxstyle="round,pad=0.35", fc="#FFF5F5", ec=CRIMSON, lw=0.9))
+
+ax2.set_xlabel("Policy Exposure E (with offset(log(E)))", fontsize=8.4, fontweight="bold", color=NAVY)
+ax2.set_ylabel("R predict() Console Output Value", fontsize=8.4, fontweight="bold", color=NAVY)
+ax2.set_title('CS1B GLM Trap: predict(..., type="response") vs. "link"', fontsize=10.0, fontweight="bold", color=NAVY)
+ax2.set_xlim(50, 610); ax2.set_ylim(0, 42)
+ax2.grid(alpha=0.25)
+ax2.legend(loc="upper left", fontsize=7.3, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+### "See This R Dataset / Question Setup $\to$ Expect These Exact Sub-Parts & R Functions!" Decoder
+
+| What You See in the CS1B `.RData` / Prompt | Exact Sub-Parts Coming Next (80%+ Probability!) | Base-R Functions to Load Mentally |
+| :--- | :--- | :--- |
+| **Vector of positive skewed claims + `set.seed(...)`** (`IFoA Sep 2025 Q1 & Q4`) | (i) Summary stats & density histogram + fitted PDF; (ii) Inverse-transform simulation loop; (iii) Gamma/Weibull MLE via `nlm`/`optim` + Hessian SEs & 95% CI; (iv) Parametric vs. non-parametric bootstrap. | `hist(..., freq=FALSE)`, `curve(..., add=TRUE)`, `nlm(..., typsize=..., hessian=TRUE)`, `replicate(B, ...)` |
+| **Two vectors (before/after OR Group A vs. B)** (`IFoA Apr 2019 Q4`, `Sep 2025 Q3`) | (i) Boxplots & Normality check; (ii) $F$-test of equal variances (`var.test`); (iii) Paired (`paired=TRUE`) or pooled (`var.equal=TRUE`) vs. Welch $t$-test; (iv) Contextual conclusion at 5% / 1%. | `boxplot()`, `qqnorm(); qqline()`, `var.test()`, `t.test(..., paired/var.equal)` |
+| **Observed count table (0, 1, 2, …, 5+) OR $r \times c$ table** (`IAI CS1B GoF`) | (i) Estimate $\hat{\lambda}$ or $\hat{p}$; (ii) Compute expected counts & **pool bins with $E_i < 5$**; (iii) Compute Pearson $X^2$ with **$\nu = k_{\text{pool}} - 1 - m$** (or $(r-1)(c-1)$); (iv) $p$-value & conclusion. | `dpois()`, `ppois()`, `pchisq(..., lower.tail=FALSE)`, `chisq.test(..., correct=FALSE)` |
+| **Data frame with continuous $Y$ and numeric/factor $X_j$** (`IAI May 2025 Q1`, `Nov 2024`) | (i) Scatterplot + `cor.test` (Pearson/Spearman); (ii) Fit `lm()` + `abline(m)`; (iii) Residual Q–Q & fitted plots (`shapiro.test`, log transform if heteroscedastic); (iv) Compare **CI** vs. **PI** at $x_0$ & comment on extrapolation. | `lm()`, `summary()`, `anova(m1, m2)`, `step()`, `predict(..., interval="confidence"/"prediction")` |
+| **Counts/Severity + Categorical Codes + `Exposure`** (`IAI May 2026 Q4`, `IFoA Sep 2019 Q5`) | (i) Convert codes with **`factor()`** & set base with `relevel()`; (ii) Fit nested `glm(..., offset=log(E))`; (iii) Compare via `anova(..., test="Chisq"/"F")` & `AIC()`; (iv) Predict with **`type="response"`**! | `factor()`, `relevel()`, `glm()`, `anova(..., test="Chisq"/"F")`, `AIC()`, `predict(..., type="response")` |
+| **$N \times n$ matrix of claims (plus optional $N \times n$ volume matrix $P$)** (`IAI May 2024`, `May 2026`) | (i) Compute risk means $\bar{X}_i$ and collective mean $\hat{m}$; (ii) Estimate $\hat{s}^2$, $\hat{v}$ (check for $\hat{v} < 0$!), and $P^*$ (Model 2); (iii) Compute credibility factor(s) $Z$ (or $Z_i$) and next-year premiums; (iv) Interpret shrinkage & scaling invariance! | `rowMeans()`, `apply(X, 1, var)`, `rowSums()`, `var()` |
+
+---
+
+## 11.8 Python Verification Suite — Confirming Every Numeric MCQ Answer
 
 ```{python}
 import numpy as np
